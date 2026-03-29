@@ -8,6 +8,7 @@ import Link from "next/link";
 import { GitHubStarsButton } from "@/components/ui/github-stars-button";
 import { Header } from "@/components/layout/header";
 import { GlowText } from "@/components/ui/shared";
+import { TiltButton } from "@/components/ui/tilt-button";
 import { useSolutionAnalytics } from "@/lib/hooks/use-solution-analytics";
 
 function Reveal({
@@ -159,13 +160,13 @@ export function LandingPage() {
   return (
     <div
       ref={containerRef}
-      className="h-screen overflow-y-auto scroll-smooth snap-y snap-mandatory bg-black text-white"
+      className="h-screen overflow-y-auto scroll-smooth md:snap-y md:snap-mandatory bg-black text-white"
     >
       <Header />
 
-      <section className="snap-start relative flex h-screen items-center justify-center overflow-hidden px-6 pt-[350px]">
+      <section className="snap-start relative flex min-h-screen items-center justify-center overflow-hidden px-4 sm:px-6 md:pt-20">
 
-        <Reveal className="relative mx-auto flex w-full max-w-6xl flex-col items-start justify-center gap-10">
+        <Reveal className="relative mx-auto flex w-full max-w-6xl flex-col items-start justify-center gap-8 sm:gap-10">
           {/* Back to home */}
         
 
@@ -173,7 +174,7 @@ export function LandingPage() {
 
           <div className="max-w-4xl ">
             <div className="flex items-end gap-6">
-              <h1 className="font-(family-name:--font-display) text-[clamp(3.8rem,12vw,10rem)] leading-[0.88] tracking-tight text-white">
+              <h1 className="font-(family-name:--font-display) text-[clamp(2.8rem,12vw,10rem)] leading-[0.88] tracking-tight text-white">
                 I <GlowText color="red">hate</GlowText>
                 <br />
                 file <GlowText color="orange">storage.</GlowText>
@@ -185,7 +186,7 @@ export function LandingPage() {
                 className="hidden lg:block size-86 -rotate-12 opacity-80 mb-4"
               />
             </div>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-300 md:text-2xl">
+            <p className="mt-4 sm:mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-neutral-300 md:text-2xl">
               Why is every upload stack either a <span className="text-cyan-400">DIY infra tax</span> or a <span className="text-pink-400">SaaS bill</span>{" "}
               that never stops climbing?
             </p>
@@ -194,28 +195,29 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="grid w-full gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="relative rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm overflow-hidden">
+          <div className="grid w-full gap-4 sm:gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+            {/* GIF: only visible on mobile */}
+            <div className="relative rounded-3xl border border-white/10 bg-white/5 p-3 sm:p-4 backdrop-blur-sm overflow-hidden lg:hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/gifs/work throwing computer GIF.gif"
                 alt="Throwing computer in frustration"
-                className="w-full h-auto rounded-2xl object-cover max-h-[320px]"
+                className="w-full h-auto rounded-2xl object-cover max-h-[240px] sm:max-h-[320px]"
               />
             </div>
 
-            <div className="rounded-3xl border border-orange-400/20 bg-orange-400/10 p-6">
+            {/* <div className="rounded-3xl border border-orange-400/20 bg-orange-400/10 p-5 sm:p-6">
               <p className="font-(family-name:--font-mono) text-xs uppercase tracking-[0.35em] text-orange-200/80">
                 the promise
               </p>
-              <p className="mt-4 text-2xl font-semibold leading-tight text-white">
+              <p className="mt-3 sm:mt-4 text-xl sm:text-2xl font-semibold leading-tight text-white">
                 Fork the repo. Create a bucket. Copy the snippet.
               </p>
-              <p className="mt-4 text-sm leading-relaxed text-orange-100/80">
+              <p className="mt-3 sm:mt-4 text-sm leading-relaxed text-orange-100/80">
                 You get enterprise-grade file uploads, CDN wiring, signed URLs,
                 and orphan cleanup inside your own AWS account.
               </p>
-            </div>
+            </div> */}
           </div>
         </Reveal>
 
@@ -231,31 +233,31 @@ export function LandingPage() {
         </motion.button>
       </section>
 
-      <section className="snap-start relative flex min-h-screen items-center px-6 py-20">
-        <div className="relative mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <Reveal className="space-y-6">
+      <section className="snap-start relative flex min-h-screen items-center px-4 sm:px-6 py-16 sm:py-20">
+        <div className="relative mx-auto grid w-full max-w-6xl gap-8 sm:gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <Reveal className="space-y-5 sm:space-y-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/assets/flaticons/rocket for products I shipped.png"
               alt="Rocket sticker"
-              className="size-16 -rotate-6 opacity-80"
+              className="size-12 sm:size-16 -rotate-6 opacity-80"
             />
-            <h2 className="font-(family-name:--font-display) text-[clamp(2.8rem,8vw,6.5rem)] leading-[0.92] tracking-tight">
+            <h2 className="font-(family-name:--font-display) text-[clamp(2.2rem,8vw,6.5rem)] leading-[0.92] tracking-tight">
               The solution I wanted
               <br />
               when uploads got annoying.
             </h2>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-400">
-              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm text-neutral-400">
+              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 sm:py-2">
                 S3
               </span>
-              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 sm:py-2">
                 CloudFront
               </span>
-              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 sm:py-2">
                 signed URLs
               </span>
-              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 sm:py-2">
                 orphan cleanup
               </span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -282,26 +284,26 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="snap-start relative flex min-h-screen items-center px-6 py-20">
+      <section className="snap-start relative flex min-h-screen items-center px-4 sm:px-6 py-16 sm:py-20">
         <div className="relative mx-auto w-full max-w-6xl">
           <Reveal className="text-center">
-            <h2 className="font-(family-name:--font-display) text-[clamp(2.6rem,8vw,6rem)] leading-[0.92] tracking-tight">
+            <h2 className="font-(family-name:--font-display) text-[clamp(2rem,8vw,6rem)] leading-[0.92] tracking-tight">
               Only pay for
               <br />
               what you <GlowText color="green">USE.</GlowText>
             </h2>
-            <div className="mt-10 flex items-center justify-center gap-6 md:gap-10">
+            <div className="mt-8 sm:mt-10 flex items-center justify-center gap-4 sm:gap-6 md:gap-10  ">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/flaticons/money.png"
                 alt="Money sticker"
-                className="size-20 md:size-28 -rotate-6"
+                className="size-16 sm:size-20 md:size-28 -rotate-6"
               />
-              <span className="font-(family-name:--font-display) text-6xl md:text-8xl text-neutral-600">
+              <span className="font-(family-name:--font-display) text-4xl sm:text-6xl md:text-8xl text-neutral-600">
                 ≠
               </span>
               <div className="text-left">
-                <p className="font-(family-name:--font-display) text-4xl md:text-6xl text-white tracking-tight">
+                <p className="font-(family-name:--font-display) text-3xl sm:text-4xl md:text-6xl text-white tracking-tight">
                   Complexity
                 </p>
                
@@ -311,16 +313,16 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="snap-start relative min-h-screen px-6 py-20">
+      <section className="snap-start relative min-h-screen px-4 sm:px-6 py-16 sm:py-20">
         <div className="relative mx-auto w-full max-w-6xl">
           <Reveal className="max-w-3xl">
             <SectionTag>comparison</SectionTag>
-            <h2 className="mt-6 font-(family-name:--font-display) text-[clamp(2.4rem,7vw,5.8rem)] leading-[0.94] tracking-tight">
+            <h2 className="mt-4 sm:mt-6 font-(family-name:--font-display) text-[clamp(1.8rem,7vw,5.8rem)] leading-[0.94] tracking-tight">
               <GlowText color="blue">Third-party</GlowText> ease.
               <br />
               Your <GlowText color="orange">AWS</GlowText> architecture.
             </h2>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-300">
+            <p className="mt-4 sm:mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-neutral-300">
               DROP-OUT sits in the middle on purpose: as easy as the hosted
               upload tools, but with the ownership and cost model of your own
               infrastructure.
@@ -359,25 +361,25 @@ export function LandingPage() {
             </div>
           </Reveal>
 
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 text-sm text-neutral-300">
+          <div className="mt-6 sm:mt-8 grid gap-3 sm:gap-4 lg:grid-cols-3">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5 text-sm text-neutral-300">
               Own your account. Own the buckets. Own the CDN.
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 text-sm text-neutral-300">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5 text-sm text-neutral-300">
               No middleman. No vendor lock-in. No surprise infra rewrites.
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 text-sm text-neutral-300">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5 text-sm text-neutral-300">
               You only pay AWS for what you actually use.
             </div>
           </div>
         </div>
       </section>
 
-      <section className="snap-start relative flex min-h-screen items-center px-6 py-20">
+      <section className="snap-start relative flex min-h-screen items-center px-4 sm:px-6 py-16 sm:py-20">
         <div className="relative mx-auto w-full max-w-6xl">
           <Reveal className="text-center">
             <SectionTag>setup</SectionTag>
-            <h2 className="mt-6 font-(family-name:--font-display) text-[clamp(2.6rem,8vw,6rem)] leading-[0.92] tracking-tight">
+            <h2 className="mt-4 sm:mt-6 font-(family-name:--font-display) text-[clamp(2rem,8vw,6rem)] leading-[0.92] tracking-tight">
               Looks <GlowText color="pink">cool</GlowText> right?
               <br />
               Set it up <GlowText color="blue">now.</GlowText>
@@ -395,7 +397,7 @@ export function LandingPage() {
             </p>
           </Reveal>
 
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 sm:mt-12 grid gap-4 sm:gap-5 md:grid-cols-3">
             {[
               {
                 step: "01",
@@ -434,11 +436,11 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="snap-start relative flex min-h-screen items-center px-6 py-20">
-        <div className="relative mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-center">
-          <Reveal className="space-y-6">
+      <section className="snap-start relative flex min-h-screen items-center px-4 sm:px-6 py-16 sm:py-20">
+        <div className="relative mx-auto grid w-full max-w-6xl gap-8 sm:gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+          <Reveal className="space-y-5 sm:space-y-6">
             <SectionTag>final cta</SectionTag>
-            <h2 className="font-(family-name:--font-display) text-[clamp(2.8rem,8vw,6.5rem)] leading-[0.9] tracking-tight">
+            <h2 className="font-(family-name:--font-display) text-[clamp(2.2rem,8vw,6.5rem)] leading-[0.9] tracking-tight">
               <GlowText color="orange">Fork</GlowText> it.
               <br />
               <GlowText color="pink">Own</GlowText> it.
@@ -456,16 +458,30 @@ export function LandingPage() {
                 href="https://github.com/abdelrahmangasser555/do-it-my-self"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-orange-500 to-pink-500 px-7 py-4 font-(family-name:--font-display) text-lg font-bold text-white transition-transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-orange-500/25"
               >
-                Fork the repo
+                <TiltButton
+                  variant="gold"
+                  width={220}
+                  height={52}
+                  elevation={10}
+                  radius={9999}
+                  className="font-(family-name:--font-display) text-lg font-bold"
+                >
+                  Fork the repo
+                </TiltButton>
               </a>
-              <a
-                href="#setup-video"
-                className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-7 py-4 font-(family-name:--font-display) text-lg font-bold text-white transition-colors hover:bg-white/10"
-              >
-                <ArrowDown className="size-5" />
-                See setup video
+              <a href="#setup-video">
+                <TiltButton
+                  variant="carbon"
+                  width={240}
+                  height={52}
+                  elevation={10}
+                  radius={9999}
+                  className="font-(family-name:--font-display) text-lg font-bold"
+                >
+                  <ArrowDown className="size-5" />
+                  See setup video
+                </TiltButton>
               </a>
             </div>
 
@@ -488,7 +504,7 @@ export function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="snap-start relative border-t border-white/[0.06] bg-neutral-950/50 px-6 py-16">
+      <footer className="snap-start relative border-t border-white/[0.06] bg-neutral-950/50 px-4 sm:px-6 py-12 sm:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 md:grid-cols-4">
             <div className="md:col-span-2 space-y-4">

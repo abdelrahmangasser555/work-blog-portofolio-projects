@@ -13,6 +13,7 @@ import {
   SectionTag,
   GlowText,
 } from "@/components/ui/shared";
+import { TiltButton } from "@/components/ui/tilt-button";
 import { SolutionCard } from "@/features/home/ui/solution-card";
 import { BlogCard } from "@/features/home/ui/blog-card";
 import { Header } from "@/components/layout/header";
@@ -318,12 +319,18 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
           {/* More blogs placeholder */}
           <Reveal delay={0.3}>
             <div className="mt-8 text-center">
-              <a
-                href="/blog"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-6 py-3 text-sm font-medium text-neutral-300 transition-all hover:bg-white/10 hover:text-white hover:border-pink-500/20"
-              >
-                View all posts
-                <ArrowRight className="size-4" />
+              <a href="/blog">
+                <TiltButton
+                  variant="carbon"
+                  width={200}
+                  height={44}
+                  elevation={8}
+                  radius={12}
+                  className="text-sm font-medium"
+                >
+                  View all posts
+                  <ArrowRight className="size-4" />
+                </TiltButton>
               </a>
             </div>
           </Reveal>

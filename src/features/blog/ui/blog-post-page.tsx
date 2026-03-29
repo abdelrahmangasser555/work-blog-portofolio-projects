@@ -11,6 +11,7 @@ import {
   ImageFallback,
 } from "@/components/ui/shared";
 import { Header } from "@/components/layout/header";
+import { TiltButton } from "@/components/ui/tilt-button";
 
 /* ── Social Icons ── */
 function TwitterIcon({ className }: { className?: string }) {
@@ -220,6 +221,22 @@ function BlogScrollHeader({ post }: { post: BlogPost }) {
   );
 }
 
+/* ── Page View Tracker ── */
+function usePageViewTracker(slug: string) {
+  const tracked = useRef(false);
+
+  useEffect(() => {
+    if (tracked.current) return;
+    tracked.current = true;
+
+    fetch("/api/analytics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug }),
+    }).catch(() => {});
+  }, [slug]);
+}
+
 /* ── Time Spent Tracker ── */
 function useTimeTracker(slug: string) {
   const startTime = useRef(Date.now());
@@ -247,6 +264,7 @@ function useTimeTracker(slug: string) {
 
 /* ── Main Component ── */
 export function BlogPostPage({ post }: { post: BlogPost }) {
+  usePageViewTracker(post.slug);
   useTimeTracker(post.slug);
 
   const socialLinks = [
@@ -383,11 +401,17 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
                 <p className="mt-2 text-sm text-neutral-400">
                   Real products solving real problems — all open source.
                 </p>
-                <Link
-                  href="/#solutions"
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-black transition-transform hover:-translate-y-0.5"
-                >
-                  View Solutions
+                <Link href="/#solutions" className="mt-4 inline-block">
+                  <TiltButton
+                    variant="solid"
+                    width={180}
+                    height={44}
+                    elevation={8}
+                    radius={12}
+                    className="text-sm font-bold"
+                  >
+                    View Solutions
+                  </TiltButton>
                 </Link>
               </motion.div>
             </Reveal>

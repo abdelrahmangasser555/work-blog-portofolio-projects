@@ -32,6 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   Card,
@@ -423,14 +424,14 @@ function BlogFormModal({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden bg-neutral-950 border-white/10 text-white p-0">
+      <DialogContent className="min-w-5xl max-h-[90vh] bg-neutral-950 border-white/10 text-white p-0 grid grid-rows-[auto_1fr_auto]">
         <DialogHeader className="px-6 pt-6 pb-0">
           <DialogTitle className="font-display text-xl">
             {isEdit ? "Edit Blog Post" : "Create New Blog Post"}
           </DialogTitle>
         </DialogHeader>
-        <ScrollArea className="max-h-[calc(90vh-5rem)] px-6 pb-6">
-          <form onSubmit={handleSubmit} className="space-y-5 pt-4">
+        <ScrollArea className="px-6 overflow-y-auto">
+          <form id="blog-form" onSubmit={handleSubmit} className="space-y-5 py-4">
             {/* Title */}
             <div className="space-y-2">
               <Label htmlFor="blog-title">Title</Label>
@@ -622,45 +623,47 @@ function BlogFormModal({
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center justify-between pt-2">
-              <div>
-                {isEdit && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    disabled={deleting}
-                    onClick={handleDelete}
-                    className="gap-1.5"
-                  >
-                    <Trash2 className="size-3.5" />
-                    {deleting ? "Deleting..." : "Delete"}
-                  </Button>
-                )}
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setOpen(false)}
-                  className="border-white/10 text-neutral-400 hover:text-white"
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={submitting}>
-                  {submitting
-                    ? isEdit
-                      ? "Saving..."
-                      : "Creating..."
-                    : isEdit
-                      ? "Save Changes"
-                      : "Create Post"}
-                </Button>
-              </div>
-            </div>
+            {/* Actions are in the DialogFooter below */}
           </form>
         </ScrollArea>
+        <DialogFooter className="border-white/10 bg-neutral-950/95 px-6">
+          <div className="flex w-full items-center justify-between">
+            <div>
+              {isEdit && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  disabled={deleting}
+                  onClick={handleDelete}
+                  className="gap-1.5"
+                >
+                  <Trash2 className="size-3.5" />
+                  {deleting ? "Deleting..." : "Delete"}
+                </Button>
+              )}
+            </div>
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOpen(false)}
+                className="border-white/10 text-neutral-400 hover:text-white"
+              >
+                Cancel
+              </Button>
+              <Button type="submit" form="blog-form" disabled={submitting}>
+                {submitting
+                  ? isEdit
+                    ? "Saving..."
+                    : "Creating..."
+                  : isEdit
+                    ? "Save Changes"
+                    : "Create Post"}
+              </Button>
+            </div>
+          </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
