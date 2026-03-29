@@ -8,6 +8,7 @@ import Link from "next/link";
 import { GitHubStarsButton } from "@/components/ui/github-stars-button";
 import { Header } from "@/components/layout/header";
 import { GlowText } from "@/components/ui/shared";
+import { useSolutionAnalytics } from "@/lib/hooks/use-solution-analytics";
 
 function Reveal({
   children,
@@ -146,6 +147,7 @@ const socialLinks = [
 ];
 
 export function LandingPage() {
+  useSolutionAnalytics("drop-out", "DROP-OUT");
   const containerRef = useRef<HTMLDivElement>(null);
 
   const scrollDown = () =>

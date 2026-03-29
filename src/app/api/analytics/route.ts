@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongoose";
-import { Analytics, SiteVisit } from "@/lib/db/models/blog";
+import { Analytics, SiteVisit, SolutionAnalytics } from "@/lib/db/models/blog";
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,6 +22,37 @@ export async function POST(request: NextRequest) {
       "unknown";
     const userAgent = request.headers.get("user-agent") || "unknown";
     const referrer = request.headers.get("referer") || "";
+
+    // Solution page view tracking
+    if (action === "solution") {
+      const { title } = body;
+      await SolutionAnalytics.findOneAndUpdate(
+        { solutionSlug: slug },
+        {
+          $inc: { views: 1 },
+          $set: { lastViewed: new Date(), title: title || slug },
+          $push: {
+            viewHistory: { date: new Date(), count: 1 },
+            visitors: { ip, userAgent, referrer, visitedAt: new Date() },
+          },
+        },
+        { upsert: true }
+      );
+      return NextResponse.json({ success: true });
+    }
+
+    // Solution time tracking
+    if (action === "solution-time") {
+      const { timeSpent } = body;
+      if (typeof timeSpent === "number" && timeSpent > 0) {
+        await SolutionAnalytics.findOneAndUpdate(
+          { solutionSlug: slug },
+          { $inc: { totalTimeSpent: timeSpent } },
+          { upsert: true }
+        );
+      }
+      return NextResponse.json({ success: true });
+    }
 
     if (action === "time") {
       const { timeSpent } = body;

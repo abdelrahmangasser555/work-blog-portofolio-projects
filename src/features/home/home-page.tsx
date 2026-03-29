@@ -57,41 +57,18 @@ const solutions = [
   // Add more solutions here
 ];
 
-const featuredBlogs = [
-  {
-    title: "Why I stopped paying for file storage SaaS",
-    description:
-      "A deep dive into why I built my own upload pipeline and how much it costs to run on raw AWS vs paying per-seat.",
-    href: "/blog/why-i-stopped-paying-for-file-storage",
-    date: "Mar 2026",
-    readTime: "6 min read",
-    image: null,
-    tags: ["AWS", "Infrastructure", "Cost"],
-    featured: true,
-  },
-  {
-    title: "Building production upload flows with signed URLs",
-    description:
-      "The patterns I use to securely upload files directly to S3 without routing through your server.",
-    href: "/blog/signed-url-upload-patterns",
-    date: "Feb 2026",
-    readTime: "8 min read",
-    image: null,
-    tags: ["AWS", "Security", "Tutorial"],
-  },
-  {
-    title: "From solo dev to shipping products that scale",
-    description:
-      "Lessons learned from building and deploying multiple SaaS products as an entrepreneur who codes.",
-    href: "/blog/from-solo-dev-to-shipping-products",
-    date: "Jan 2026",
-    readTime: "5 min read",
-    image: null,
-    tags: ["Entrepreneurship", "Scaling"],
-  },
-];
+interface BlogProp {
+  title: string;
+  description: string;
+  slug: string;
+  readTime?: string;
+  coverImage?: string | null;
+  tags: string[];
+  featured?: boolean;
+  createdAt: string;
+}
 
-export function HomePage() {
+export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
   return (
     <div className="min-h-screen bg-black text-white">
       <Header />
@@ -319,9 +296,21 @@ export function HomePage() {
           </Reveal>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredBlogs.map((blog, i) => (
-              <Reveal key={blog.title} delay={i * 0.08}>
-                <BlogCard {...blog} />
+            {blogs.map((blog, i) => (
+              <Reveal key={blog.slug} delay={i * 0.08}>
+                <BlogCard
+                  title={blog.title}
+                  description={blog.description}
+                  href={`/blog/${blog.slug}`}
+                  date={new Date(blog.createdAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    year: "numeric",
+                  })}
+                  readTime={blog.readTime}
+                  image={blog.coverImage}
+                  tags={blog.tags}
+                  featured={blog.featured}
+                />
               </Reveal>
             ))}
           </div>

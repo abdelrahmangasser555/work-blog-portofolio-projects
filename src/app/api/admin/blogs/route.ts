@@ -51,3 +51,73 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json();
+
+    if (!body._id) {
+      return NextResponse.json(
+        { error: "Blog _id is required" },
+        { status: 400 }
+      );
+    }
+
+    const db = await connectDB();
+    if (!db) {
+      return NextResponse.json(
+        { error: "Database not connected" },
+        { status: 503 }
+      );
+    }
+
+    const { _id, ...updateData } = body;
+    const blog = await Blog.findByIdAndUpdate(_id, updateData, { new: true }).lean();
+
+    if (!blog) {
+      return NextResponse.json({ error: "Blog not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(blog);
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to update blog" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Blog id is required" },
+        { status: 400 }
+      );
+    }
+
+    const db = await connectDB();
+    if (!db) {
+      return NextResponse.json(
+        { error: "Database not connected" },
+        { status: 503 }
+      );
+    }
+
+    const blog = await Blog.findByIdAndDelete(id);
+
+    if (!blog) {
+      return NextResponse.json({ error: "Blog not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to delete blog" },
+      { status: 500 }
+    );
+  }
+}

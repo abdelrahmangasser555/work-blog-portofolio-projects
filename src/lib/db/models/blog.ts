@@ -107,3 +107,35 @@ const siteVisitSchema = new Schema(
 
 export const SiteVisit =
   mongoose.models.SiteVisit || mongoose.model("SiteVisit", siteVisitSchema);
+
+// Solution analytics tracking
+const solutionAnalyticsSchema = new Schema(
+  {
+    solutionSlug: { type: String, required: true, unique: true, index: true },
+    title: { type: String, required: true },
+    views: { type: Number, default: 0 },
+    uniqueVisitors: { type: Number, default: 0 },
+    totalTimeSpent: { type: Number, default: 0 },
+    lastViewed: { type: Date, default: Date.now },
+    viewHistory: [
+      {
+        date: { type: Date, default: Date.now },
+        count: { type: Number, default: 1 },
+      },
+    ],
+    visitors: [
+      {
+        ip: { type: String },
+        userAgent: { type: String },
+        referrer: { type: String },
+        visitedAt: { type: Date, default: Date.now },
+        timeSpent: { type: Number, default: 0 },
+      },
+    ],
+  },
+  { timestamps: true }
+);
+
+export const SolutionAnalytics =
+  mongoose.models.SolutionAnalytics ||
+  mongoose.model("SolutionAnalytics", solutionAnalyticsSchema);

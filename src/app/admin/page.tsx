@@ -13,6 +13,12 @@ import {
   Monitor,
   TrendingUp,
   BarChart3,
+  Layers,
+  Pencil,
+  Trash2,
+  Link as LinkIcon,
+  ImageIcon,
+  Video,
 } from "lucide-react";
 import {
   InputOTP,
@@ -40,6 +46,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const PASSCODE = "2106";
 
@@ -69,7 +77,13 @@ interface BlogData {
   title: string;
   description: string;
   content: string;
+  coverImage?: string | null;
+  youtubeUrl?: string | null;
+  twitterUrl?: string | null;
+  mediumUrl?: string | null;
+  dailyDevUrl?: string | null;
   tags: string[];
+  author?: string;
   published: boolean;
   featured: boolean;
   views: number;
@@ -85,6 +99,23 @@ interface SiteVisitData {
   pagesVisited: { page: string; enteredAt: string; leftAt: string }[];
   totalTimeSpent: number;
   createdAt: string;
+}
+
+interface SolutionData {
+  _id: string;
+  solutionSlug: string;
+  title: string;
+  views: number;
+  uniqueVisitors: number;
+  totalTimeSpent: number;
+  lastViewed: string;
+  visitors: {
+    ip: string;
+    userAgent: string;
+    referrer: string;
+    visitedAt: string;
+    timeSpent: number;
+  }[];
 }
 
 /* ── OTP Gate ── */
@@ -159,7 +190,7 @@ function StatCard({
 }) {
   return (
     <Card className="border-white/[0.08] bg-white/[0.02]">
-      <CardContent className="p-5">
+      <CardContent className="">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
             {label}
@@ -272,163 +303,364 @@ function VisitorDetailModal({ visitors }: { visitors: AnalyticsData["visitors"] 
   );
 }
 
-/* ── Create Blog Modal ── */
-function CreateBlogModal({ onCreated }: { onCreated: () => void }) {
+/* ── Blog Form Modal (Create + Edit) ── */
+const emptyForm = {
+  title: "",
+  slug: "",
+  description: "",
+  content: "",
+  tags: "",
+  coverImage: "",
+  youtubeUrl: "",
+  twitterUrl: "",
+  mediumUrl: "",
+  dailyDevUrl: "",
+  readTime: "",
+  published: true,
+  featured: false,
+};
+
+function BlogFormModal({
+  onSaved,
+  blog,
+  trigger,
+}: {
+  onSaved: () => void;
+  blog?: BlogData | null;
+  trigger?: React.ReactNode;
+}) {
+  const isEdit = !!blog;
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({
-    title: "",
-    slug: "",
-    description: "",
-    content: "",
-    tags: "",
-    published: true,
-    featured: false,
-  });
+  const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  // Populate form when editing
+  useEffect(() => {
+    if (open && blog) {
+      setForm({
+        title: blog.title || "",
+        slug: blog.slug || "",
+        description: blog.description || "",
+        content: blog.content || "",
+        tags: blog.tags?.join(", ") || "",
+        coverImage: blog.coverImage || "",
+        youtubeUrl: blog.youtubeUrl || "",
+        twitterUrl: blog.twitterUrl || "",
+        mediumUrl: blog.mediumUrl || "",
+        dailyDevUrl: blog.dailyDevUrl || "",
+        readTime: blog.readTime || "",
+        published: blog.published ?? true,
+        featured: blog.featured ?? false,
+      });
+    } else if (open && !blog) {
+      setForm(emptyForm);
+    }
+  }, [open, blog]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     try {
+      const payload = {
+        ...form,
+        tags: form.tags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
+        coverImage: form.coverImage || null,
+        youtubeUrl: form.youtubeUrl || null,
+        twitterUrl: form.twitterUrl || null,
+        mediumUrl: form.mediumUrl || null,
+        dailyDevUrl: form.dailyDevUrl || null,
+        readTime: form.readTime || undefined,
+        ...(isEdit ? { _id: blog._id } : {}),
+      };
+
       const res = await fetch("/api/admin/blogs", {
-        method: "POST",
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          tags: form.tags
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean),
-        }),
+        body: JSON.stringify(payload),
       });
+
       if (res.ok) {
         setOpen(false);
-        setForm({
-          title: "",
-          slug: "",
-          description: "",
-          content: "",
-          tags: "",
-          published: true,
-          featured: false,
-        });
-        onCreated();
+        setForm(emptyForm);
+        onSaved();
       }
     } finally {
       setSubmitting(false);
     }
   }
 
+  async function handleDelete() {
+    if (!blog?._id) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/blogs?id=${blog._id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setOpen(false);
+        onSaved();
+      }
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function setField<K extends keyof typeof emptyForm>(key: K, value: (typeof emptyForm)[K]) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2">
-          <Plus className="size-4" />
-          New Blog
-        </Button>
+        {trigger || (
+          <Button className="gap-2">
+            <Plus className="size-4" />
+            New Blog
+          </Button>
+        )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-neutral-950 border-white/10 text-white">
-        <DialogHeader>
-          <DialogTitle className="font-display text-xl">Create New Blog Post</DialogTitle>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden bg-neutral-950 border-white/10 text-white p-0">
+        <DialogHeader className="px-6 pt-6 pb-0">
+          <DialogTitle className="font-display text-xl">
+            {isEdit ? "Edit Blog Post" : "Create New Blog Post"}
+          </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          <div className="space-y-2">
-            <Label htmlFor="blog-title">Title</Label>
-            <Input
-              id="blog-title"
-              required
-              value={form.title}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  title: e.target.value,
-                  slug: e.target.value
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]+/g, "-")
-                    .replace(/(^-|-$)/g, ""),
-                }))
-              }
-              className="border-white/10 bg-white/5 text-white"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="blog-slug">Slug</Label>
-            <Input
-              id="blog-slug"
-              required
-              value={form.slug}
-              onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
-              className="border-white/10 bg-white/5 text-white font-mono"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="blog-description">Description</Label>
-            <Input
-              id="blog-description"
-              required
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              className="border-white/10 bg-white/5 text-white"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="blog-content">Content (Markdown)</Label>
-            <Textarea
-              id="blog-content"
-              required
-              rows={10}
-              value={form.content}
-              onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
-              className="border-white/10 bg-white/5 text-white font-mono"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="blog-tags">Tags (comma separated)</Label>
-            <Input
-              id="blog-tags"
-              value={form.tags}
-              onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
-              className="border-white/10 bg-white/5 text-white"
-            />
-          </div>
-          <div className="flex gap-6">
-            <label className="flex items-center gap-2 text-sm text-neutral-300">
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, published: e.target.checked }))
-                }
-                className="rounded"
+        <ScrollArea className="max-h-[calc(90vh-5rem)] px-6 pb-6">
+          <form onSubmit={handleSubmit} className="space-y-5 pt-4">
+            {/* Title */}
+            <div className="space-y-2">
+              <Label htmlFor="blog-title">Title</Label>
+              <Input
+                id="blog-title"
+                required
+                value={form.title}
+                onChange={(e) => {
+                  setField("title", e.target.value);
+                  if (!isEdit) {
+                    setField(
+                      "slug",
+                      e.target.value
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-")
+                        .replace(/(^-|-$)/g, "")
+                    );
+                  }
+                }}
+                className="border-white/10 bg-white/5 text-white"
               />
-              Published
-            </label>
-            <label className="flex items-center gap-2 text-sm text-neutral-300">
-              <input
-                type="checkbox"
-                checked={form.featured}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, featured: e.target.checked }))
-                }
-                className="rounded"
+            </div>
+
+            {/* Slug */}
+            <div className="space-y-2">
+              <Label htmlFor="blog-slug">Slug</Label>
+              <Input
+                id="blog-slug"
+                required
+                value={form.slug}
+                onChange={(e) => setField("slug", e.target.value)}
+                className="border-white/10 bg-white/5 text-white font-mono"
               />
-              Featured
-            </label>
-          </div>
-          <div className="flex justify-end gap-3 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-              className="border-white/10 text-neutral-400 hover:text-white"
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? "Creating..." : "Create Post"}
-            </Button>
-          </div>
-        </form>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <Label htmlFor="blog-description">Description</Label>
+              <Input
+                id="blog-description"
+                required
+                value={form.description}
+                onChange={(e) => setField("description", e.target.value)}
+                className="border-white/10 bg-white/5 text-white"
+              />
+            </div>
+
+            {/* Cover Image */}
+            <div className="space-y-2">
+              <Label htmlFor="blog-cover" className="flex items-center gap-2">
+                <ImageIcon className="size-3.5" /> Thumbnail / Cover Image URL
+              </Label>
+              <Input
+                id="blog-cover"
+                placeholder="https://example.com/image.jpg or /assets/..."
+                value={form.coverImage}
+                onChange={(e) => setField("coverImage", e.target.value)}
+                className="border-white/10 bg-white/5 text-white"
+              />
+              {form.coverImage && (
+                <div className="mt-2 h-32 w-full overflow-hidden rounded-lg border border-white/10 bg-white/5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={form.coverImage}
+                    alt="Cover preview"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* YouTube URL */}
+            <div className="space-y-2">
+              <Label htmlFor="blog-youtube" className="flex items-center gap-2">
+                <Video className="size-3.5" /> YouTube Video URL
+              </Label>
+              <Input
+                id="blog-youtube"
+                placeholder="https://youtube.com/watch?v=..."
+                value={form.youtubeUrl}
+                onChange={(e) => setField("youtubeUrl", e.target.value)}
+                className="border-white/10 bg-white/5 text-white"
+              />
+            </div>
+
+            {/* External Links */}
+            <div className="space-y-3">
+              <Label className="flex items-center gap-2">
+                <LinkIcon className="size-3.5" /> External Links
+              </Label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <span className="text-[11px] text-neutral-500 uppercase tracking-wider">
+                    Twitter / X
+                  </span>
+                  <Input
+                    placeholder="https://x.com/..."
+                    value={form.twitterUrl}
+                    onChange={(e) => setField("twitterUrl", e.target.value)}
+                    className="border-white/10 bg-white/5 text-white text-sm"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] text-neutral-500 uppercase tracking-wider">
+                    Medium
+                  </span>
+                  <Input
+                    placeholder="https://medium.com/..."
+                    value={form.mediumUrl}
+                    onChange={(e) => setField("mediumUrl", e.target.value)}
+                    className="border-white/10 bg-white/5 text-white text-sm"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] text-neutral-500 uppercase tracking-wider">
+                    daily.dev
+                  </span>
+                  <Input
+                    placeholder="https://app.daily.dev/..."
+                    value={form.dailyDevUrl}
+                    onChange={(e) => setField("dailyDevUrl", e.target.value)}
+                    className="border-white/10 bg-white/5 text-white text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="space-y-2">
+              <Label htmlFor="blog-content">Content (Markdown)</Label>
+              <Textarea
+                id="blog-content"
+                required
+                rows={12}
+                value={form.content}
+                onChange={(e) => setField("content", e.target.value)}
+                className="border-white/10 bg-white/5 text-white font-mono text-sm"
+              />
+            </div>
+
+            {/* Tags + Read Time row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="blog-tags">Tags (comma separated)</Label>
+                <Input
+                  id="blog-tags"
+                  value={form.tags}
+                  onChange={(e) => setField("tags", e.target.value)}
+                  className="border-white/10 bg-white/5 text-white"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="blog-readtime">Read Time</Label>
+                <Input
+                  id="blog-readtime"
+                  placeholder="5 min read"
+                  value={form.readTime}
+                  onChange={(e) => setField("readTime", e.target.value)}
+                  className="border-white/10 bg-white/5 text-white"
+                />
+              </div>
+            </div>
+
+            {/* Toggles */}
+            <div className="flex gap-8">
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  id="blog-published"
+                  checked={form.published}
+                  onCheckedChange={(checked) =>
+                    setField("published", checked === true)
+                  }
+                />
+                <Label htmlFor="blog-published" className="text-sm text-neutral-300 cursor-pointer">
+                  Published
+                </Label>
+              </div>
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  id="blog-featured"
+                  checked={form.featured}
+                  onCheckedChange={(checked) =>
+                    setField("featured", checked === true)
+                  }
+                />
+                <Label htmlFor="blog-featured" className="text-sm text-neutral-300 cursor-pointer">
+                  Featured
+                </Label>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center justify-between pt-2">
+              <div>
+                {isEdit && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    disabled={deleting}
+                    onClick={handleDelete}
+                    className="gap-1.5"
+                  >
+                    <Trash2 className="size-3.5" />
+                    {deleting ? "Deleting..." : "Delete"}
+                  </Button>
+                )}
+              </div>
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setOpen(false)}
+                  className="border-white/10 text-neutral-400 hover:text-white"
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={submitting}>
+                  {submitting
+                    ? isEdit
+                      ? "Saving..."
+                      : "Creating..."
+                    : isEdit
+                      ? "Save Changes"
+                      : "Create Post"}
+                </Button>
+              </div>
+            </div>
+          </form>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );
@@ -487,24 +719,28 @@ function Dashboard() {
   const [analytics, setAnalytics] = useState<AnalyticsData[]>([]);
   const [blogs, setBlogs] = useState<BlogData[]>([]);
   const [siteVisits, setSiteVisits] = useState<SiteVisitData[]>([]);
+  const [solutions, setSolutions] = useState<SolutionData[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [analyticsRes, blogsRes, visitsRes] = await Promise.all([
+      const [analyticsRes, blogsRes, visitsRes, solutionsRes] = await Promise.all([
         fetch("/api/admin/analytics"),
         fetch("/api/admin/blogs"),
         fetch("/api/admin/analytics?type=visits"),
+        fetch("/api/admin/solutions"),
       ]);
-      const [analyticsData, blogsData, visitsData] = await Promise.all([
+      const [analyticsData, blogsData, visitsData, solutionsData] = await Promise.all([
         analyticsRes.json(),
         blogsRes.json(),
         visitsRes.json(),
+        solutionsRes.json(),
       ]);
       setAnalytics(Array.isArray(analyticsData) ? analyticsData : []);
       setBlogs(Array.isArray(blogsData) ? blogsData : []);
       setSiteVisits(Array.isArray(visitsData) ? visitsData : []);
+      setSolutions(Array.isArray(solutionsData) ? solutionsData : []);
     } catch {
       // Leave empty arrays
     } finally {
@@ -541,7 +777,7 @@ function Dashboard() {
               Admin &middot; Analytics &middot; Content
             </p>
           </div>
-          <CreateBlogModal onCreated={fetchData} />
+          <BlogFormModal onSaved={fetchData} />
         </div>
 
         {loading ? (
@@ -575,6 +811,9 @@ function Dashboard() {
                 </TabsTrigger>
                 <TabsTrigger value="visits" className="text-sm data-[state=active]:bg-white/10 data-[state=active]:text-white text-neutral-400">
                   Site Visits
+                </TabsTrigger>
+                <TabsTrigger value="solutions" className="text-sm data-[state=active]:bg-white/10 data-[state=active]:text-white text-neutral-400">
+                  Solutions
                 </TabsTrigger>
               </TabsList>
 
@@ -629,8 +868,16 @@ function Dashboard() {
                     key={blog.slug}
                     className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] p-5"
                   >
-                    <div>
-                      <h3 className="font-medium text-white">{blog.title}</h3>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-medium text-white truncate">{blog.title}</h3>
+                        {blog.coverImage && (
+                          <ImageIcon className="size-3.5 text-neutral-500 shrink-0" />
+                        )}
+                        {blog.youtubeUrl && (
+                          <Video className="size-3.5 text-red-400 shrink-0" />
+                        )}
+                      </div>
                       <div className="mt-1 flex items-center gap-3 text-xs text-neutral-500 font-mono">
                         <span>{blog.slug}</span>
                         <span>{blog.views} views</span>
@@ -639,7 +886,7 @@ function Dashboard() {
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0 ml-3">
                       {blog.featured && (
                         <Badge variant="secondary" className="bg-cyan-500/20 text-cyan-400 text-[10px] uppercase">
                           Featured
@@ -655,6 +902,15 @@ function Dashboard() {
                       >
                         {blog.published ? "Published" : "Draft"}
                       </Badge>
+                      <BlogFormModal
+                        blog={blog}
+                        onSaved={fetchData}
+                        trigger={
+                          <button className="ml-1 rounded-lg p-2 text-neutral-400 hover:text-white hover:bg-white/10 transition-colors">
+                            <Pencil className="size-3.5" />
+                          </button>
+                        }
+                      />
                     </div>
                   </div>
                 ))}
@@ -667,6 +923,69 @@ function Dashboard() {
 
               <TabsContent value="visits">
                 <SiteVisitsPanel visits={siteVisits} />
+              </TabsContent>
+
+              <TabsContent value="solutions" className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-lg text-white">Solution Pages</h2>
+                  <p className="text-xs text-neutral-500 font-mono">
+                    {solutions.length} solution{solutions.length !== 1 ? "s" : ""} tracked
+                  </p>
+                </div>
+                {solutions.map((sol) => (
+                  <Card key={sol.solutionSlug} className="border-white/[0.08] bg-white/[0.02]">
+                    <CardContent className="p-5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="flex size-10 items-center justify-center rounded-xl bg-white/5">
+                            <Layers className="size-5 text-neutral-400" />
+                          </div>
+                          <div>
+                            <h3 className="font-medium text-white">{sol.title}</h3>
+                            <p className="text-xs text-neutral-500 font-mono">/solutions/{sol.solutionSlug}</p>
+                          </div>
+                        </div>
+                        <a
+                          href={`/solutions/${sol.solutionSlug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs text-cyan-400 hover:text-cyan-300 transition-colors font-mono"
+                        >
+                          View page &rarr;
+                        </a>
+                      </div>
+                      <Separator className="my-4 bg-white/[0.06]" />
+                      <div className="grid grid-cols-3 gap-4">
+                        <div>
+                          <p className="text-2xl font-bold text-white">{sol.views}</p>
+                          <p className="text-xs text-neutral-500 uppercase tracking-wider">Views</p>
+                        </div>
+                        <div>
+                          <p className="text-2xl font-bold text-white">{sol.visitors?.length || 0}</p>
+                          <p className="text-xs text-neutral-500 uppercase tracking-wider">Visitors</p>
+                        </div>
+                        <div>
+                          <p className="text-2xl font-bold text-white">
+                            {sol.totalTimeSpent > 0
+                              ? `${Math.round(sol.totalTimeSpent / Math.max(sol.visitors?.length || 1, 1))}s`
+                              : "0s"}
+                          </p>
+                          <p className="text-xs text-neutral-500 uppercase tracking-wider">Avg Time</p>
+                        </div>
+                      </div>
+                      {sol.lastViewed && (
+                        <p className="mt-3 text-[11px] text-neutral-600 font-mono">
+                          Last viewed {new Date(sol.lastViewed).toLocaleString()}
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+                {solutions.length === 0 && (
+                  <p className="py-8 text-center text-neutral-500 text-sm">
+                    No solution analytics yet. Visit a solution page to start tracking.
+                  </p>
+                )}
               </TabsContent>
             </Tabs>
           </>

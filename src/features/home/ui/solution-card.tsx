@@ -111,14 +111,7 @@ export function SolutionCard({
           </motion.div>
 
           {/* Shine effect */}
-          <motion.div
-            variants={{
-              rest: { x: "-100%", opacity: 0 },
-              hover: { x: "100%", opacity: 0.08 },
-            }}
-            transition={{ duration: 0.6, ease: "easeInOut" }}
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent rounded-xl"
-          />
+          
         </div>
 
         {/* Content */}
