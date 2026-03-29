@@ -247,20 +247,27 @@ export function HomePage() {
       <section id="solutions" className="relative px-6 py-24">
         <div className="relative mx-auto max-w-6xl">
           <Reveal className="mb-12">
-            <SectionTag>Solutions</SectionTag>
-            <h2 className="mt-6 font-display text-[clamp(2.2rem,6vw,4.5rem)] leading-[0.94] tracking-tight">
-              Products I <GlowText color="orange">shipped</GlowText>
-            </h2>
+            <div className="flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/flaticons/rocket for products I shipped.png"
+                alt="Rocket"
+                className="size-14 md:size-16 -rotate-12 drop-shadow-xl"
+              />
+              <h2 className="font-display text-[clamp(2.2rem,6vw,4.5rem)] leading-[0.94] tracking-tight">
+                Products I <GlowText color="orange">shipped</GlowText>
+              </h2>
+            </div>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-400">
               Each one solves a real pain I hit as a developer and entrepreneur.
               Fork them, use them, or just steal the ideas — it&apos;s all open source.
             </p>
           </Reveal>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-2">
             {solutions.map((solution, i) => (
               <Reveal key={solution.title} delay={i * 0.08}>
-                <SolutionCard {...solution} />
+                <SolutionCard {...solution} rank={i + 1} />
               </Reveal>
             ))}
 
@@ -268,23 +275,17 @@ export function HomePage() {
             <Reveal delay={0.16}>
               <div className="flex h-full min-h-[380px] items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.01] p-8">
                 <div className="text-center">
-                  <motion.div
-                    animate={{ rotate: [0, 6, -6, 0] }}
-                    transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-                    className="mx-auto mb-4"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/flaticons/personal-computer.png"
-                      alt="Computer sticker"
-                      className="size-20 mx-auto opacity-60"
-                    />
-                  </motion.div>
-                  <p className="font-display text-xl text-neutral-500">
-                    Next solution cooking...
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/assets/gifs/vibe code all day.gif"
+                    alt="Monkey vibe coding"
+                    className="mx-auto mb-4 size-40 rounded-xl object-cover"
+                  />
+                  <p className="font-display text-xl text-white">
+                    Writing code in progress<span className="text-orange-400">_</span>
                   </p>
-                  <p className="mt-2 text-sm text-neutral-600">
-                    Something new is shipping soon
+                  <p className="mt-2 font-mono text-xs uppercase tracking-widest text-neutral-500">
+                    // shipping something new soon
                   </p>
                 </div>
               </div>
@@ -341,27 +342,84 @@ export function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="relative border-t border-white/5 px-6 py-16">
+      <footer className="relative border-t border-white/[0.06] bg-neutral-950/50 px-6 py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="flex flex-col items-center gap-6 text-center">
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-neutral-600">
-              Built with obsession by AG
-            </p>
-            <div className="flex items-center gap-4">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-neutral-600 transition-colors hover:text-white"
-                >
-                  <link.icon className="size-5" />
-                </a>
-              ))}
+          <div className="grid gap-10 md:grid-cols-4">
+            {/* Brand */}
+            <div className="md:col-span-2 space-y-4">
+              <span className="font-display text-3xl font-bold text-white">
+                AG<span className="text-neutral-600">.</span>
+              </span>
+              <p className="max-w-sm text-sm leading-relaxed text-neutral-500">
+                Entrepreneur & builder. I ship open-source tools that solve real
+                developer problems — then write about them.
+              </p>
+              <div className="flex items-center gap-3 pt-2">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center size-9 rounded-lg border border-white/[0.06] bg-white/[0.02] text-neutral-500 transition-all hover:bg-white/[0.08] hover:text-white"
+                  >
+                    <link.icon className="size-4" />
+                  </a>
+                ))}
+              </div>
             </div>
+
+            {/* Nav links */}
+            <div className="space-y-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-neutral-600">
+                Navigate
+              </p>
+              <div className="flex flex-col gap-2">
+                {[
+                  { href: "/", label: "Home" },
+                  { href: "/#solutions", label: "Solutions" },
+                  { href: "/blog", label: "Blog" },
+                  { href: "/solutions/drop-out", label: "DROP-OUT" },
+                ].map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="text-sm text-neutral-500 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Connect */}
+            <div className="space-y-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-neutral-600">
+                Connect
+              </p>
+              <div className="flex flex-col gap-2">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-neutral-500 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/5 pt-8 sm:flex-row">
             <p className="text-xs text-neutral-700">
               &copy; {new Date().getFullYear()} Abdelrahman Gasser. Ship it or shut up.
+            </p>
+            <p className="font-display text-sm text-neutral-600">
+              Built by <span className="text-white">AG</span><span className="text-neutral-500">.</span>
             </p>
           </div>
         </div>

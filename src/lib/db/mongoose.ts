@@ -1,9 +1,9 @@
 // MongoDB connection utility
 
-const MONGODB_URI = process.env.MONGODB_URI || "";
+const MONGODB_URI = process.env.CONNECTION_STRING || "";
 
 if (!MONGODB_URI && process.env.NODE_ENV === "production") {
-  console.warn("MONGODB_URI not set — blog analytics will be unavailable");
+  console.warn("CONNECTION_STRING not set — blog analytics will be unavailable");
 }
 
 interface MongooseCache {

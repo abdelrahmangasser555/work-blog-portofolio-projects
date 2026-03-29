@@ -4,12 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { AGLogo } from "@/components/icons/ag-logo";
 
 const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/#solutions", label: "Solutions" },
-  { href: "/#blogs", label: "Blogs" },
+  { href: "/#solutions", label: "Solutions", sticker: "/assets/flaticons/rocket for products I shipped.png" },
+  { href: "/blog", label: "Blog", sticker: "/assets/flaticons/blogs.png" },
 ];
 
 export function Header() {
@@ -45,21 +43,20 @@ export function Header() {
           className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06] bg-black/40 backdrop-blur-2xl backdrop-saturate-150"
         >
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-            <Link href="/" className="flex items-center gap-3 group">
-              <AGLogo className="size-8 transition-transform group-hover:scale-110" />
-              <span className="font-display text-base font-bold tracking-tight text-white hidden sm:block">
+            <Link href="/" className="flex items-center gap-2 group">
+              <span className="font-display text-lg font-bold tracking-tight text-white transition-transform group-hover:scale-105">
                 AG<span className="text-neutral-500">.</span>
               </span>
             </Link>
 
             <nav className="flex items-center gap-1">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href.replace("/#", "/")));
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`relative px-3 py-1.5 text-[13px] font-medium transition-colors rounded-lg ${
+                    className={`relative flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium transition-colors rounded-lg ${
                       isActive
                         ? "text-white"
                         : "text-neutral-500 hover:text-white"
@@ -72,6 +69,8 @@ export function Header() {
                         transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                       />
                     )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={link.sticker} alt="" className="relative z-10 size-4" />
                     <span className="relative z-10">{link.label}</span>
                   </Link>
                 );

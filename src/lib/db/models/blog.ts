@@ -8,6 +8,9 @@ export interface BlogPost {
   content: string; // Markdown content
   coverImage?: string | null;
   youtubeUrl?: string | null;
+  twitterUrl?: string | null;
+  mediumUrl?: string | null;
+  dailyDevUrl?: string | null;
   tags: string[];
   author: string;
   published: boolean;
@@ -28,6 +31,9 @@ const blogSchema = new Schema<BlogDocument>(
     content: { type: String, required: true },
     coverImage: { type: String, default: null },
     youtubeUrl: { type: String, default: null },
+    twitterUrl: { type: String, default: null },
+    mediumUrl: { type: String, default: null },
+    dailyDevUrl: { type: String, default: null },
     tags: [{ type: String }],
     author: { type: String, default: "Abdelrahman Gasser" },
     published: { type: Boolean, default: false },
@@ -56,10 +62,24 @@ const analyticsSchema = new Schema(
     views: { type: Number, default: 0 },
     uniqueVisitors: { type: Number, default: 0 },
     lastViewed: { type: Date, default: Date.now },
+    totalTimeSpent: { type: Number, default: 0 }, // seconds
+    avgTimeSpent: { type: Number, default: 0 }, // seconds
     viewHistory: [
       {
         date: { type: Date, default: Date.now },
         count: { type: Number, default: 1 },
+      },
+    ],
+    visitors: [
+      {
+        ip: { type: String },
+        userAgent: { type: String },
+        referrer: { type: String },
+        country: { type: String },
+        city: { type: String },
+        visitedAt: { type: Date, default: Date.now },
+        timeSpent: { type: Number, default: 0 }, // seconds
+        pagesVisited: [{ type: String }],
       },
     ],
   },
@@ -68,3 +88,22 @@ const analyticsSchema = new Schema(
 
 export const Analytics =
   mongoose.models.Analytics || mongoose.model("Analytics", analyticsSchema);
+
+// Site-wide visit tracking
+const siteVisitSchema = new Schema(
+  {
+    ip: { type: String },
+    userAgent: { type: String },
+    referrer: { type: String },
+    country: { type: String },
+    city: { type: String },
+    pagesVisited: [{ page: String, enteredAt: Date, leftAt: Date }],
+    totalTimeSpent: { type: Number, default: 0 },
+    visitedAt: { type: Date, default: Date.now },
+    description: { type: String },
+  },
+  { timestamps: true }
+);
+
+export const SiteVisit =
+  mongoose.models.SiteVisit || mongoose.model("SiteVisit", siteVisitSchema);

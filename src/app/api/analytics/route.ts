@@ -1,32 +1,78 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongoose";
-import { Analytics } from "@/lib/db/models/blog";
+import { Analytics, SiteVisit } from "@/lib/db/models/blog";
 
 export async function POST(request: NextRequest) {
   try {
-    const { slug } = await request.json();
+    const body = await request.json();
+    const { slug, action } = body;
 
     if (!slug || typeof slug !== "string") {
       return NextResponse.json({ error: "Invalid slug" }, { status: 400 });
     }
 
     const db = await connectDB();
-    if (db) {
-      await Analytics.findOneAndUpdate(
-        { blogSlug: slug },
-        {
-          $inc: { views: 1 },
-          $set: { lastViewed: new Date() },
-          $push: { viewHistory: { date: new Date(), count: 1 } },
-        },
-        { upsert: true }
-      );
+    if (!db) {
+      return NextResponse.json({ success: true });
     }
+
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+    const userAgent = request.headers.get("user-agent") || "unknown";
+    const referrer = request.headers.get("referer") || "";
+
+    if (action === "time") {
+      const { timeSpent } = body;
+      if (typeof timeSpent === "number" && timeSpent > 0) {
+        await Analytics.findOneAndUpdate(
+          { blogSlug: slug },
+          {
+            $inc: { totalTimeSpent: timeSpent },
+          },
+          { upsert: true }
+        );
+      }
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "visit") {
+      const { pages } = body;
+      await SiteVisit.create({
+        ip,
+        userAgent,
+        referrer,
+        pagesVisited: Array.isArray(pages) ? pages : [],
+        totalTimeSpent: body.totalTime || 0,
+      });
+      return NextResponse.json({ success: true });
+    }
+
+    // Default: track page view
+    await Analytics.findOneAndUpdate(
+      { blogSlug: slug },
+      {
+        $inc: { views: 1 },
+        $set: { lastViewed: new Date() },
+        $push: {
+          viewHistory: { date: new Date(), count: 1 },
+          visitors: {
+            ip,
+            userAgent,
+            referrer,
+            visitedAt: new Date(),
+            pagesVisited: [slug],
+          },
+        },
+      },
+      { upsert: true }
+    );
 
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json(
-      { error: "Failed to track view" },
+      { error: "Failed to track" },
       { status: 500 }
     );
   }
@@ -35,12 +81,20 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const slug = request.nextUrl.searchParams.get("slug");
+    const all = request.nextUrl.searchParams.get("all");
+
+    const db = await connectDB();
+
+    if (all === "true") {
+      if (!db) return NextResponse.json([]);
+      const analytics = await Analytics.find({}).lean();
+      return NextResponse.json(analytics);
+    }
 
     if (!slug) {
       return NextResponse.json({ error: "Missing slug" }, { status: 400 });
     }
 
-    const db = await connectDB();
     if (db) {
       const analytics = await Analytics.findOne({ blogSlug: slug });
       return NextResponse.json(analytics || { views: 0, uniqueVisitors: 0 });

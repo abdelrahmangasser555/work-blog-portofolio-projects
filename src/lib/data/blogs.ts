@@ -41,6 +41,9 @@ The total infrastructure cost? Whatever AWS charges you for storage and bandwidt
 [Fork DROP-OUT →](https://github.com/abdelrahmangasser555/do-it-my-self)
     `,
     coverImage: null,
+    twitterUrl: null,
+    mediumUrl: null,
+    dailyDevUrl: null,
     tags: ["AWS", "Infrastructure", "Cost", "SaaS"],
     author: "Abdelrahman Gasser",
     published: true,
@@ -92,6 +95,9 @@ Your server never touches the file. It just authorizes the upload.
 DROP-OUT handles all of this out of the box.
     `,
     coverImage: null,
+    twitterUrl: null,
+    mediumUrl: null,
+    dailyDevUrl: null,
     tags: ["AWS", "Security", "Tutorial", "S3"],
     author: "Abdelrahman Gasser",
     published: true,
@@ -142,6 +148,9 @@ Most developers optimize for clean code. Product builders optimize for **shipped
 > "Ship it or shut up." — Me, every Monday morning
     `,
     coverImage: null,
+    twitterUrl: null,
+    mediumUrl: null,
+    dailyDevUrl: null,
     tags: ["Entrepreneurship", "Scaling", "Product"],
     author: "Abdelrahman Gasser",
     published: true,

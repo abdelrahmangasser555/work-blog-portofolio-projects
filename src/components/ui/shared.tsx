@@ -102,13 +102,14 @@ export function GlowText({
 }: {
   children: ReactNode;
   className?: string;
-  color?: "orange" | "pink" | "blue" | "green";
+  color?: "orange" | "pink" | "blue" | "green" | "red";
 }) {
   const colorMap = {
     orange: "text-orange-400 drop-shadow-[0_0_12px_rgba(255,115,0,0.5)]",
     pink: "text-pink-400 drop-shadow-[0_0_12px_rgba(236,72,153,0.5)]",
     blue: "text-cyan-400 drop-shadow-[0_0_12px_rgba(34,211,238,0.5)]",
     green: "text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.5)]",
+    red: "text-red-500 drop-shadow-[0_0_12px_rgba(239,68,68,0.5)]",
   };
 
   return <span className={`${colorMap[color]} ${className}`}>{children}</span>;

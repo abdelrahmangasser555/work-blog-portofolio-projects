@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { ArrowDown, ArrowRight, Check, Play, X, ArrowLeft } from "lucide-react";
+import { Github, LinkedIn, Twitter, Globe } from "@/components/icons/social-icons";
 import Link from "next/link";
 import { GitHubStarsButton } from "@/components/ui/github-stars-button";
 import { Header } from "@/components/layout/header";
@@ -137,6 +138,13 @@ const comparisonRows = [
   },
 ];
 
+const socialLinks = [
+  { icon: Github, href: "https://github.com/abdelrahmangasser555", label: "GitHub" },
+  { icon: LinkedIn, href: "https://linkedin.com/in/abdelrahmangasser", label: "LinkedIn" },
+  { icon: Twitter, href: "https://x.com/abdelrahmangsr", label: "X / Twitter" },
+  { icon: Globe, href: "https://abdelrahmangasser.com", label: "Portfolio" },
+];
+
 export function LandingPage() {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -153,35 +161,26 @@ export function LandingPage() {
     >
       <Header />
 
-      <section className="snap-start relative flex h-screen items-center justify-center overflow-hidden px-6 pt-16">
+      <section className="snap-start relative flex h-screen items-center justify-center overflow-hidden px-6 pt-[350px]">
 
         <Reveal className="relative mx-auto flex w-full max-w-6xl flex-col items-start justify-center gap-10">
           {/* Back to home */}
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2 text-xs text-neutral-500 transition-colors hover:text-white font-(family-name:--font-mono) uppercase tracking-wider"
-          >
-            <ArrowLeft className="size-3 transition-transform group-hover:-translate-x-1" />
-            Back to AG
-          </Link>
+        
 
-          <div className="flex flex-wrap items-center gap-3">
-            <SectionTag>DROP-OUT</SectionTag>
-            <SectionTag>self-hosted file uploads in your AWS</SectionTag>
-          </div>
+         
 
-          <div className="max-w-4xl">
+          <div className="max-w-4xl ">
             <div className="flex items-end gap-6">
               <h1 className="font-(family-name:--font-display) text-[clamp(3.8rem,12vw,10rem)] leading-[0.88] tracking-tight text-white">
-                I <GlowText color="pink">hate</GlowText>
+                I <GlowText color="red">hate</GlowText>
                 <br />
                 file <GlowText color="orange">storage.</GlowText>
               </h1>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/flaticons/file-sharing.png"
-                alt="File sharing sticker"
-                className="hidden lg:block size-24 -rotate-12 opacity-70 mb-4"
+                src="/assets/flaticons/bugs.png"
+                alt="Bugs sticker"
+                className="hidden lg:block size-86 -rotate-12 opacity-80 mb-4"
               />
             </div>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-300 md:text-2xl">
@@ -194,18 +193,13 @@ export function LandingPage() {
           </div>
 
           <div className="grid w-full gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-              <p className="font-(family-name:--font-mono) text-xs uppercase tracking-[0.35em] text-neutral-400">
-                meme placeholder
-              </p>
-              <div className="mt-4 rounded-2xl border border-dashed border-white/15 bg-black/30 p-8 text-center">
-                <p className="font-(family-name:--font-display) text-3xl text-white">
-                  drop your meme here
-                </p>
-                <p className="mt-3 text-sm text-neutral-400">
-                  Big, loud, developer-first, and a little bit unhinged.
-                </p>
-              </div>
+            <div className="relative rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/gifs/work throwing computer GIF.gif"
+                alt="Throwing computer in frustration"
+                className="w-full h-auto rounded-2xl object-cover max-h-[320px]"
+              />
             </div>
 
             <div className="rounded-3xl border border-orange-400/20 bg-orange-400/10 p-6">
@@ -238,18 +232,17 @@ export function LandingPage() {
       <section className="snap-start relative flex min-h-screen items-center px-6 py-20">
         <div className="relative mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <Reveal className="space-y-6">
-            <SectionTag>why i built this</SectionTag>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/flaticons/rocket for products I shipped.png"
+              alt="Rocket sticker"
+              className="size-16 -rotate-6 opacity-80"
+            />
             <h2 className="font-(family-name:--font-display) text-[clamp(2.8rem,8vw,6.5rem)] leading-[0.92] tracking-tight">
-              The dashboard I wanted
+              The solution I wanted
               <br />
               when uploads got annoying.
             </h2>
-            <p className="max-w-xl text-lg leading-relaxed text-neutral-300 md:text-xl">
-              Traditional file storage turns into cloud sprawl fast. DROP-OUT
-              keeps the control in your AWS account, but removes the ceremony:
-              bucket creation, CloudFront wiring, signed URL generation, and
-              orphan file handling are handled out of the box.
-            </p>
             <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-400">
               <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-2">
                 S3
@@ -282,6 +275,35 @@ export function LandingPage() {
               <p className="font-(family-name:--font-mono) text-xs uppercase tracking-[0.35em] text-neutral-500">
                 proof, not promises
               </p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="snap-start relative flex min-h-screen items-center px-6 py-20">
+        <div className="relative mx-auto w-full max-w-6xl">
+          <Reveal className="text-center">
+            <h2 className="font-(family-name:--font-display) text-[clamp(2.6rem,8vw,6rem)] leading-[0.92] tracking-tight">
+              Only pay for
+              <br />
+              what you <GlowText color="green">USE.</GlowText>
+            </h2>
+            <div className="mt-10 flex items-center justify-center gap-6 md:gap-10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/flaticons/money.png"
+                alt="Money sticker"
+                className="size-20 md:size-28 -rotate-6"
+              />
+              <span className="font-(family-name:--font-display) text-6xl md:text-8xl text-neutral-600">
+                ≠
+              </span>
+              <div className="text-left">
+                <p className="font-(family-name:--font-display) text-4xl md:text-6xl text-white tracking-tight">
+                  Complexity
+                </p>
+               
+              </div>
             </div>
           </Reveal>
         </div>
@@ -358,6 +380,12 @@ export function LandingPage() {
               <br />
               Set it up <GlowText color="blue">now.</GlowText>
             </h2>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/flaticons/personal-computer.png"
+              alt="Computer sticker"
+              className="mx-auto mt-4 size-16 md:size-20 rotate-6 opacity-80"
+            />
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-neutral-300">
               This is the whole product loop: fork the repo, create a bucket,
               copy the code snippet, and you have an enterprise-grade upload
@@ -456,6 +484,86 @@ export function LandingPage() {
           </Reveal>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="snap-start relative border-t border-white/[0.06] bg-neutral-950/50 px-6 py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-10 md:grid-cols-4">
+            <div className="md:col-span-2 space-y-4">
+              <span className="font-(family-name:--font-display) text-3xl font-bold text-white">
+                AG<span className="text-neutral-600">.</span>
+              </span>
+              <p className="max-w-sm text-sm leading-relaxed text-neutral-500">
+                Entrepreneur & builder. I ship open-source tools that solve real
+                developer problems — then write about them.
+              </p>
+              <div className="flex items-center gap-3 pt-2">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center size-9 rounded-lg border border-white/[0.06] bg-white/[0.02] text-neutral-500 transition-all hover:bg-white/[0.08] hover:text-white"
+                  >
+                    <link.icon className="size-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <p className="font-(family-name:--font-mono) text-[10px] uppercase tracking-[0.3em] text-neutral-600">
+                Navigate
+              </p>
+              <div className="flex flex-col gap-2">
+                {[
+                  { href: "/", label: "Home" },
+                  { href: "/#solutions", label: "Solutions" },
+                  { href: "/blog", label: "Blog" },
+                  { href: "/solutions/drop-out", label: "DROP-OUT" },
+                ].map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="text-sm text-neutral-500 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <p className="font-(family-name:--font-mono) text-[10px] uppercase tracking-[0.3em] text-neutral-600">
+                Connect
+              </p>
+              <div className="flex flex-col gap-2">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-neutral-500 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/5 pt-8 sm:flex-row">
+            <p className="text-xs text-neutral-700">
+              &copy; {new Date().getFullYear()} Abdelrahman Gasser. Ship it or shut up.
+            </p>
+            <p className="font-(family-name:--font-display) text-sm text-neutral-600">
+              Built by <span className="text-white">AG</span><span className="text-neutral-500">.</span>
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

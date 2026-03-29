@@ -18,7 +18,7 @@ export function BlogListPage({ posts }: { posts: BlogPost[] }) {
         <Reveal className="mb-14">
           <SectionTag>All Posts</SectionTag>
           <h1 className="mt-6 font-display text-[clamp(2.5rem,7vw,5rem)] leading-[0.92] tracking-tight">
-            The <GlowText color="pink">Blog</GlowText>
+            The <GlowText color="blue">Blog</GlowText>
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-400">
             Deep dives, hard opinions, and build logs from someone who ships first and

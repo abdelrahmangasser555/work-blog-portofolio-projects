@@ -1,8 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, Eye, Tag } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Eye, Tag, ExternalLink } from "lucide-react";
 import type { BlogPost } from "@/lib/db/models/blog";
 import {
   GlowText,
@@ -11,8 +12,33 @@ import {
 } from "@/components/ui/shared";
 import { Header } from "@/components/layout/header";
 
+/* ── Social Icons ── */
+function TwitterIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function MediumIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z" />
+    </svg>
+  );
+}
+
+function DailyDevIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M18.9 2.5H5.1A2.6 2.6 0 002.5 5.1v13.8a2.6 2.6 0 002.6 2.6h13.8a2.6 2.6 0 002.6-2.6V5.1a2.6 2.6 0 00-2.6-2.6zm-1.3 12.8a3.9 3.9 0 01-3.9 3.9H10a3.9 3.9 0 01-3.9-3.9V8.7A3.9 3.9 0 0110 4.8h3.7a3.9 3.9 0 013.9 3.9z" />
+    </svg>
+  );
+}
+
+/* ── YouTube Embed ── */
 function YouTubeEmbed({ url }: { url: string }) {
-  // Extract video ID from various YouTube URL formats
   const match = url.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
   );
@@ -34,21 +60,95 @@ function YouTubeEmbed({ url }: { url: string }) {
   );
 }
 
+/* ── Table of Contents ── */
+function extractHeadings(content: string) {
+  const headings: { level: number; text: string; id: string }[] = [];
+  const regex = /^(#{1,3}) (.+)$/gm;
+  let match;
+  while ((match = regex.exec(content)) !== null) {
+    const text = match[2].trim();
+    const id = text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+    headings.push({ level: match[1].length, text, id });
+  }
+  return headings;
+}
+
+function TableOfContents({ content }: { content: string }) {
+  const headings = useMemo(() => extractHeadings(content), [content]);
+  const [activeId, setActiveId] = useState("");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-80px 0px -60% 0px", threshold: 0.1 }
+    );
+
+    for (const h of headings) {
+      const el = document.getElementById(h.id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, [headings]);
+
+  if (headings.length < 2) return null;
+
+  return (
+    <nav className="space-y-1">
+      <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.3em] text-neutral-600">
+        On this page
+      </p>
+      {headings.map((h) => (
+        <a
+          key={h.id}
+          href={`#${h.id}`}
+          className={`block text-[13px] leading-relaxed transition-colors ${
+            h.level === 1
+              ? "font-medium"
+              : h.level === 2
+              ? "pl-3"
+              : "pl-6 text-[12px]"
+          } ${
+            activeId === h.id
+              ? "text-white"
+              : "text-neutral-600 hover:text-neutral-300"
+          }`}
+        >
+          {h.text}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/* ── Markdown Renderer ── */
 function MarkdownRenderer({ content }: { content: string }) {
-  // Code-oriented markdown renderer with better styling
   const html = content
-    // Headings
-    .replace(/^### (.+)$/gm, '<h3 class="mt-10 mb-3 font-display text-lg font-bold text-white border-b border-white/[0.06] pb-2">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="mt-12 mb-4 font-display text-2xl font-bold text-white">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="mt-12 mb-5 font-display text-3xl font-bold text-white">$1</h1>')
-    // Bold
+    .replace(/^### (.+)$/gm, (_m: string, p1: string) => {
+      const id = p1.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      return `<h3 id="${id}" class="mt-10 mb-3 scroll-mt-24 font-display text-lg font-bold text-white border-b border-white/[0.06] pb-2">${p1}</h3>`;
+    })
+    .replace(/^## (.+)$/gm, (_m: string, p1: string) => {
+      const id = p1.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      return `<h2 id="${id}" class="mt-12 mb-4 scroll-mt-24 font-display text-2xl font-bold text-white">${p1}</h2>`;
+    })
+    .replace(/^# (.+)$/gm, (_m: string, p1: string) => {
+      const id = p1.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      return `<h1 id="${id}" class="mt-12 mb-5 scroll-mt-24 font-display text-3xl font-bold text-white">${p1}</h1>`;
+    })
     .replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
-    // Blockquotes
     .replace(/^> (.+)$/gm, '<blockquote class="my-6 border-l-2 border-neutral-700 pl-4 pr-3 text-neutral-400 italic">$1</blockquote>')
-    // Lists
     .replace(/^- (.+)$/gm, '<li class="ml-4 mb-1 text-neutral-300 list-disc">$1</li>')
     .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 mb-1 text-neutral-300 list-decimal">$1</li>')
-    // Code blocks — code-oriented terminal style
     .replace(
       /```(\w*)\n([\s\S]*?)```/g,
       '<div class="my-6 rounded-xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden">' +
@@ -59,149 +159,248 @@ function MarkdownRenderer({ content }: { content: string }) {
         '<pre class="overflow-x-auto p-4"><code class="text-sm text-emerald-300/90 font-mono leading-relaxed">$2</code></pre>' +
       '</div>'
     )
-    // YouTube links — detect and render as embeds
     .replace(
       /\[youtube\]\(([^)]+)\)/g,
       '<div data-youtube="$1"></div>'
     )
-    // Inline code
     .replace(/`([^`]+)`/g, '<code class="rounded bg-white/[0.08] px-1.5 py-0.5 text-[13px] text-neutral-200 font-mono">$1</code>')
-    // Links
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-neutral-200 underline decoration-neutral-600 underline-offset-2 hover:decoration-neutral-300 transition-colors">$1</a>')
-    // Paragraphs
-    .replace(/\n\n/g, '</p><p class="my-4 text-neutral-400 leading-relaxed">')
-    .replace(/^(?!<[hblupda])(.+)$/gm, '<p class="my-4 text-neutral-400 leading-relaxed">$1</p>');
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline decoration-cyan-800 underline-offset-2 hover:decoration-cyan-400 transition-colors">$1</a>')
+    .replace(/\n\n/g, '</p><p class="my-4 text-neutral-300 leading-[1.8]">')
+    .replace(/^(?!<[hblupda])(.+)$/gm, '<p class="my-4 text-neutral-300 leading-[1.8]">$1</p>');
 
   return (
     <div
       className="prose-custom"
-      // Content is from our own static data files, not user input
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
 
+/* ── Sticky Blog Header ── */
+function BlogScrollHeader({ post }: { post: BlogPost }) {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    function onScroll() {
+      setShow(window.scrollY > 400);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          initial={{ y: -60, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -60, opacity: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06] bg-black/60 backdrop-blur-2xl backdrop-saturate-150"
+        >
+          <div className="mx-auto flex h-12 max-w-6xl items-center gap-3 px-6">
+            <div className="size-7 shrink-0 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center">
+              <span className="text-[9px] font-bold text-neutral-400">AG</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-white">
+                {post.title}
+              </p>
+            </div>
+            <Link
+              href="/blog"
+              className="shrink-0 text-xs text-neutral-500 transition-colors hover:text-white"
+            >
+              All posts
+            </Link>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ── Time Spent Tracker ── */
+function useTimeTracker(slug: string) {
+  const startTime = useRef(Date.now());
+
+  useEffect(() => {
+    const start = startTime.current;
+
+    function sendTime() {
+      const seconds = Math.round((Date.now() - start) / 1000);
+      if (seconds > 2) {
+        navigator.sendBeacon(
+          "/api/analytics",
+          JSON.stringify({ slug, action: "time", timeSpent: seconds })
+        );
+      }
+    }
+
+    window.addEventListener("beforeunload", sendTime);
+    return () => {
+      sendTime();
+      window.removeEventListener("beforeunload", sendTime);
+    };
+  }, [slug]);
+}
+
+/* ── Main Component ── */
 export function BlogPostPage({ post }: { post: BlogPost }) {
+  useTimeTracker(post.slug);
+
+  const socialLinks = [
+    post.twitterUrl && { icon: TwitterIcon, href: post.twitterUrl, label: "Twitter / X" },
+    post.mediumUrl && { icon: MediumIcon, href: post.mediumUrl, label: "Medium" },
+    post.dailyDevUrl && { icon: DailyDevIcon, href: post.dailyDevUrl, label: "daily.dev" },
+  ].filter(Boolean) as { icon: React.FC<{ className?: string }>; href: string; label: string }[];
+
   return (
     <div className="min-h-screen bg-black text-white">
       <Header />
+      <BlogScrollHeader post={post} />
 
-      <article className="relative mx-auto max-w-3xl px-6 pt-28 pb-20">
-        {/* Back link */}
-        <Reveal>
-          <Link
-            href="/#blogs"
-            className="group mb-8 inline-flex items-center gap-2 text-sm text-neutral-500 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
-            Back to all posts
-          </Link>
-        </Reveal>
+      <div className="relative mx-auto max-w-7xl px-6 pt-28 pb-20">
+        <div className="lg:grid lg:grid-cols-[1fr_220px] lg:gap-12">
+          {/* Main content */}
+          <article className="min-w-0">
+            <Reveal>
+              <Link
+                href="/blog"
+                className="group mb-8 inline-flex items-center gap-2 text-sm text-neutral-500 transition-colors hover:text-white"
+              >
+                <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+                Back to all posts
+              </Link>
+            </Reveal>
 
-        {/* Header */}
-        <Reveal delay={0.05}>
-          <div className="mb-10">
-            {/* Tags */}
-            <div className="mb-4 flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 rounded-md bg-white/5 border border-white/5 px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-neutral-500"
+            <Reveal delay={0.05}>
+              <div className="mb-10">
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center gap-1 rounded-md bg-white/5 border border-white/5 px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-neutral-500"
+                    >
+                      <Tag className="size-2.5" />
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <h1 className="font-display text-[clamp(2rem,5vw,3.5rem)] leading-[1.05] tracking-tight text-white">
+                  {post.title}
+                </h1>
+
+                <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-neutral-500">
+                  <span className="flex items-center gap-1.5 font-mono">
+                    <Calendar className="size-3.5" />
+                    {new Date(post.createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                  {post.readTime && (
+                    <span className="flex items-center gap-1.5 font-mono">
+                      <Clock className="size-3.5" />
+                      {post.readTime}
+                    </span>
+                  )}
+                  <span className="flex items-center gap-1.5 font-mono">
+                    <Eye className="size-3.5" />
+                    {post.views.toLocaleString()} views
+                  </span>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/5 pt-6">
+                  <div className="flex items-center gap-3">
+                    <div className="size-10 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center">
+                      <span className="text-xs font-bold text-neutral-400">AG</span>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-white">{post.author}</p>
+                      <p className="text-xs text-neutral-500">Entrepreneur & Builder</p>
+                    </div>
+                  </div>
+
+                  {socialLinks.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-600">
+                        Also on
+                      </span>
+                      {socialLinks.map((link) => (
+                        <a
+                          key={link.label}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-xs text-neutral-400 transition-all hover:bg-white/[0.08] hover:text-white"
+                          title={link.label}
+                        >
+                          <link.icon className="size-3.5" />
+                          <ExternalLink className="size-2.5" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Reveal>
+
+            {post.coverImage && (
+              <Reveal delay={0.1}>
+                <div className="mb-10 overflow-hidden rounded-2xl border border-white/10">
+                  <ImageFallback
+                    src={post.coverImage}
+                    alt={post.title}
+                    className="w-full h-auto"
+                  />
+                </div>
+              </Reveal>
+            )}
+
+            <Reveal delay={0.12}>
+              <div className="max-w-none">
+                <MarkdownRenderer content={post.content} />
+              </div>
+            </Reveal>
+
+            {post.youtubeUrl && (
+              <Reveal delay={0.15}>
+                <YouTubeEmbed url={post.youtubeUrl} />
+              </Reveal>
+            )}
+
+            <Reveal delay={0.2}>
+              <motion.div
+                whileHover={{ scale: 1.01 }}
+                className="mt-16 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-8 text-center"
+              >
+                <p className="font-display text-2xl text-white">
+                  Liked this? Check out my{" "}
+                  <GlowText color="orange">solutions</GlowText>
+                </p>
+                <p className="mt-2 text-sm text-neutral-400">
+                  Real products solving real problems — all open source.
+                </p>
+                <Link
+                  href="/#solutions"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-black transition-transform hover:-translate-y-0.5"
                 >
-                  <Tag className="size-2.5" />
-                  {tag}
-                </span>
-              ))}
+                  View Solutions
+                </Link>
+              </motion.div>
+            </Reveal>
+          </article>
+
+          {/* TOC Sidebar — desktop only */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-24">
+              <TableOfContents content={post.content} />
             </div>
-
-            {/* Title */}
-            <h1 className="font-display text-[clamp(2rem,5vw,3.5rem)] leading-[1] tracking-tight">
-              <GlowText color="pink">{post.title}</GlowText>
-            </h1>
-
-            {/* Meta */}
-            <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-neutral-500">
-              <span className="flex items-center gap-1.5 font-mono">
-                <Calendar className="size-3.5" />
-                {new Date(post.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  year: "numeric",
-                })}
-              </span>
-              {post.readTime && (
-                <span className="flex items-center gap-1.5 font-mono">
-                  <Clock className="size-3.5" />
-                  {post.readTime}
-                </span>
-              )}
-              <span className="flex items-center gap-1.5 font-mono">
-                <Eye className="size-3.5" />
-                {post.views.toLocaleString()} views
-              </span>
-            </div>
-
-            {/* Author */}
-            <div className="mt-6 flex items-center gap-3 border-t border-white/5 pt-6">
-              <div className="size-10 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center">
-                <span className="text-xs font-bold text-neutral-400">AG</span>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">{post.author}</p>
-                <p className="text-xs text-neutral-500">Entrepreneur & Builder</p>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-
-        {/* Cover Image */}
-        {post.coverImage && (
-          <Reveal delay={0.1}>
-            <div className="mb-10 overflow-hidden rounded-2xl border border-white/10">
-              <ImageFallback
-                src={post.coverImage}
-                alt={post.title}
-                className="w-full h-auto"
-              />
-            </div>
-          </Reveal>
-        )}
-
-        {/* Content */}
-        <Reveal delay={0.12}>
-          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.01] p-6 sm:p-10">
-            <MarkdownRenderer content={post.content} />
-          </div>
-        </Reveal>
-
-        {/* YouTube Video */}
-        {post.youtubeUrl && (
-          <Reveal delay={0.15}>
-            <YouTubeEmbed url={post.youtubeUrl} />
-          </Reveal>
-        )}
-
-        {/* Footer CTA */}
-        <Reveal delay={0.2}>
-          <motion.div
-            whileHover={{ scale: 1.01 }}
-            className="mt-12 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-8 text-center"
-          >
-            <p className="font-display text-2xl text-white">
-              Liked this? Check out my{" "}
-              <GlowText color="orange">solutions</GlowText>
-            </p>
-            <p className="mt-2 text-sm text-neutral-400">
-              Real products solving real problems — all open source.
-            </p>
-            <Link
-              href="/#solutions"
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-black transition-transform hover:-translate-y-0.5"
-            >
-              View Solutions
-            </Link>
-          </motion.div>
-        </Reveal>
-      </article>
+          </aside>
+        </div>
+      </div>
     </div>
   );
 }

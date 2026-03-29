@@ -17,7 +17,19 @@ export interface SolutionCardProps {
   tags?: string[];
   repo?: string;
   accentColor?: string;
+  rank?: number;
 }
+
+const numberStickers: Record<number, string> = {
+  1: "/assets/flaticons/number 1.png",
+  2: "/assets/flaticons/number 2.png",
+  3: "/assets/flaticons/number 3.png",
+  4: "/assets/flaticons/number 4.png",
+  5: "/assets/flaticons/number 5.png",
+  6: "/assets/flaticons/number 6.png",
+  7: "/assets/flaticons/number 8.png",
+  8: "/assets/flaticons/number 8.png",
+};
 
 export function SolutionCard({
   title,
@@ -29,40 +41,49 @@ export function SolutionCard({
   image2Alt = "Screenshot 2",
   tags = [],
   repo,
-  accentColor = "orange",
+  rank,
 }: SolutionCardProps) {
-  const accentMap: Record<string, string> = {
-    orange: "from-orange-500/20 to-orange-500/0 border-orange-500/20 hover:border-orange-500/40",
-    pink: "from-pink-500/20 to-pink-500/0 border-pink-500/20 hover:border-pink-500/40",
-    blue: "from-cyan-500/20 to-cyan-500/0 border-cyan-500/20 hover:border-cyan-500/40",
-    green: "from-emerald-500/20 to-emerald-500/0 border-emerald-500/20 hover:border-emerald-500/40",
-  };
-
-  const accent = accentMap[accentColor] || accentMap.orange;
-
   return (
     <motion.div
       whileHover="hover"
       initial="rest"
       variants={{
         rest: { scale: 1, rotateX: 0, rotateY: 0 },
-        hover: { scale: 1.04, rotateX: -2, rotateY: 3 },
+        hover: { scale: 1.05, rotateX: -3, rotateY: 4 },
       }}
       transition={{ type: "spring", stiffness: 260, damping: 18 }}
-      style={{ transformPerspective: 800 }}
-      className={`group relative rounded-2xl border bg-gradient-to-b ${accent} bg-neutral-950/50 backdrop-blur-sm transition-colors overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-white/[0.04]`}
+      style={{ transformPerspective: 900 }}
+      className="group relative rounded-2xl border border-white/10 bg-neutral-950/60 backdrop-blur-sm transition-colors shadow-lg hover:shadow-2xl hover:shadow-white/[0.06] hover:border-white/20"
     >
+      {/* Number ranking sticker */}
+      {rank && numberStickers[rank] && (
+        <motion.div
+          variants={{
+            rest: { scale: 1, rotate: -8 },
+            hover: { scale: 1.15, rotate: 0 },
+          }}
+          className="absolute -top-5 -right-5 z-20"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={numberStickers[rank]}
+            alt={`#${rank}`}
+            className="size-14 drop-shadow-lg"
+          />
+        </motion.div>
+      )}
+
       <Link href={href} className="block">
-        {/* Stacked images area */}
-        <div className="relative h-56 sm:h-64 overflow-hidden mx-4 mt-4 rounded-xl bg-black/40">
+        {/* Stacked images area — no overflow hidden so cards pop out */}
+        <div className="relative h-48 sm:h-56 mx-4 mt-4 rounded-xl bg-black/40">
           {/* Image 1 (back) */}
           <motion.div
             variants={{
-              rest: { y: 0, rotate: -1, scale: 0.95 },
-              hover: { y: -20, rotate: -4, scale: 0.92 },
+              rest: { y: 0, rotate: -2, scale: 0.93, x: -4 },
+              hover: { y: -28, rotate: -6, scale: 0.88, x: -16 },
             }}
             transition={{ type: "spring", stiffness: 260, damping: 18 }}
-            className="absolute inset-2 rounded-lg overflow-hidden shadow-2xl"
+            className="absolute inset-4 rounded-lg overflow-hidden shadow-2xl"
           >
             <ImageFallback
               src={image1}
@@ -75,11 +96,11 @@ export function SolutionCard({
           {/* Image 2 (front) */}
           <motion.div
             variants={{
-              rest: { y: 20, rotate: 1, scale: 0.98 },
-              hover: { y: -10, rotate: 4, scale: 1.05 },
+              rest: { y: 12, rotate: 2, scale: 0.97, x: 4 },
+              hover: { y: -16, rotate: 6, scale: 1.02, x: 16 },
             }}
             transition={{ type: "spring", stiffness: 260, damping: 18 }}
-            className="absolute inset-2 top-8 rounded-lg overflow-hidden shadow-2xl border border-white/10"
+            className="absolute inset-4 top-6 rounded-lg overflow-hidden shadow-2xl border border-white/10"
           >
             <ImageFallback
               src={image2}
@@ -93,10 +114,10 @@ export function SolutionCard({
           <motion.div
             variants={{
               rest: { x: "-100%", opacity: 0 },
-              hover: { x: "100%", opacity: 0.1 },
+              hover: { x: "100%", opacity: 0.08 },
             }}
             transition={{ duration: 0.6, ease: "easeInOut" }}
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent rounded-xl"
           />
         </div>
 
@@ -104,7 +125,7 @@ export function SolutionCard({
         <div className="p-5 pt-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <h3 className="font-display text-xl font-bold text-white tracking-tight group-hover:text-orange-300 transition-colors">
+              <h3 className="font-display text-xl font-bold text-white tracking-tight group-hover:text-cyan-300 transition-colors">
                 {title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-neutral-400 line-clamp-2">
@@ -118,7 +139,7 @@ export function SolutionCard({
               }}
               className="mt-1 shrink-0"
             >
-              <ArrowRight className="size-5 text-neutral-400 group-hover:text-orange-400 transition-colors" />
+              <ArrowRight className="size-5 text-neutral-400 group-hover:text-cyan-400 transition-colors" />
             </motion.div>
           </div>
 

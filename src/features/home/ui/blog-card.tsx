@@ -32,7 +32,7 @@ export function BlogCard({
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
       className={`group relative rounded-2xl border ${
         featured
-          ? "border-pink-500/20 bg-gradient-to-b from-pink-500/10 to-transparent"
+          ? "border-cyan-500/20 bg-gradient-to-b from-cyan-500/10 to-transparent"
           : "border-white/10 bg-white/[0.02]"
       } overflow-hidden backdrop-blur-sm hover:border-white/20 transition-colors`}
     >
@@ -47,7 +47,7 @@ export function BlogCard({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           {featured && (
-            <span className="absolute top-3 left-3 rounded-full bg-pink-500/90 px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-white">
+            <span className="absolute top-3 left-3 rounded-full bg-cyan-500/90 px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-white">
               Featured
             </span>
           )}
@@ -68,7 +68,7 @@ export function BlogCard({
             )}
           </div>
 
-          <h3 className="mt-3 font-display text-lg font-bold text-white tracking-tight group-hover:text-pink-300 transition-colors line-clamp-2">
+          <h3 className="mt-3 font-display text-lg font-bold text-white tracking-tight group-hover:text-cyan-300 transition-colors line-clamp-2">
             {title}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-neutral-400 line-clamp-2">
@@ -88,7 +88,7 @@ export function BlogCard({
             </div>
           )}
 
-          <div className="mt-4 flex items-center gap-2 text-xs font-medium text-neutral-400 group-hover:text-pink-400 transition-colors">
+          <div className="mt-4 flex items-center gap-2 text-xs font-medium text-neutral-400 group-hover:text-cyan-400 transition-colors">
             Read more
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
           </div>
