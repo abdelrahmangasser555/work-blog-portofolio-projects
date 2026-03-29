@@ -175,7 +175,14 @@ export function LandingPage() {
           <div className="max-w-4xl ">
             <div className="flex items-end gap-6">
               <h1 className="font-(family-name:--font-display) text-[clamp(2.8rem,12vw,10rem)] leading-[0.88] tracking-tight text-white">
-                I <GlowText color="red">hate</GlowText>
+                I <GlowText color="red">hate</GlowText>{" "}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/flaticons/bugs.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="inline-block size-[0.75em] -rotate-12 opacity-80 align-text-bottom lg:hidden"
+                />
                 <br />
                 file <GlowText color="orange">storage.</GlowText>
               </h1>
@@ -292,7 +299,7 @@ export function LandingPage() {
               <br />
               what you <GlowText color="green">USE.</GlowText>
             </h2>
-            <div className="mt-8 sm:mt-10 flex items-center justify-center gap-4 sm:gap-6 md:gap-10  ">
+            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 md:gap-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/flaticons/money.png"
@@ -440,7 +447,7 @@ export function LandingPage() {
         <div className="relative mx-auto grid w-full max-w-6xl gap-8 sm:gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-center">
           <Reveal className="space-y-5 sm:space-y-6">
             <SectionTag>final cta</SectionTag>
-            <h2 className="font-(family-name:--font-display) text-[clamp(2.2rem,8vw,6.5rem)] leading-[0.9] tracking-tight">
+            <h2 className="font-(family-name:--font-display) text-[clamp(4rem,13vw,10rem)] leading-[0.88] tracking-tight">
               <GlowText color="orange">Fork</GlowText> it.
               <br />
               <GlowText color="pink">Own</GlowText> it.

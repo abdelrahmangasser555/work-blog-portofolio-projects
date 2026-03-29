@@ -937,7 +937,7 @@ function Dashboard() {
                 </div>
                 {solutions.map((sol) => (
                   <Card key={sol.solutionSlug} className="border-white/[0.08] bg-white/[0.02]">
-                    <CardContent className="p-5">
+                    <CardContent className="">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className="flex size-10 items-center justify-center rounded-xl bg-white/5">

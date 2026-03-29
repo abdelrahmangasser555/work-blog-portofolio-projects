@@ -86,6 +86,7 @@ const VARIANTS = {
     borderColor: "rgba(0,0,0,0.15)",
     glareRgb: "220,200,255",
   },
+ 
 } as const;
 
 type VariantName = keyof typeof VARIANTS;
@@ -213,7 +214,7 @@ export function TiltButton({
     "--glare-width": glareWidth,
   };
 
-  const w = typeof width === "number" ? `${width}px` : width;
+  const w = typeof width === "number" ? `${width}px` : width === "auto" ? "max-content" : width;
   const h =
     typeof height === "number"
       ? `${height + elevation}px`

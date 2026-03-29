@@ -23,21 +23,25 @@ const socialLinks = [
     icon: Github,
     href: "https://github.com/abdelrahmangasser555",
     label: "GitHub",
+    variant: "carbon" as const,
   },
   {
     icon: LinkedIn,
     href: "https://linkedin.com/in/abdelrahmangasser",
     label: "LinkedIn",
+    variant: "steel" as const,
   },
   {
     icon: Twitter,
     href: "https://x.com/abdelrahmangsr",
     label: "X / Twitter",
+    variant: "dark" as const,
   },
   {
     icon: Globe,
     href: "https://abdelrahmangasser.com",
     label: "Portfolio",
+    variant: "lavender" as const,
   },
 ];
 
@@ -47,9 +51,9 @@ const solutions = [
     description:
       "Self-hosted file uploads in your AWS. Enterprise-grade storage with CDN, signed URLs, and orphan cleanup — without the SaaS bill.",
     href: "/solutions/drop-out",
-    image1: null,
+    image1: "/assets/products/dashboard_01.png",
     image1Alt: "DROP-OUT Dashboard",
-    image2: null,
+    image2: "/assets/products/dashboard_self_hosting.png",
     image2Alt: "DROP-OUT Upload Flow",
     tags: ["AWS", "S3", "CloudFront", "Self-hosted"],
     repo: "abdelrahmangasser555/do-it-my-self",
@@ -142,17 +146,26 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
           </div>
 
           {/* Social Links */}
-          <div className="flex items-center gap-3 mt-4">
+          <div className="flex flex-wrap items-start gap-4 mt-4">
             {socialLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-sm text-neutral-500 transition-all hover:bg-white/[0.08] hover:text-white"
               >
-                <link.icon className="size-4" />
-                <span className="hidden sm:inline">{link.label}</span>
+                <TiltButton
+                  variant={link.variant}
+                  height={36}
+                  elevation={5}
+                  radius={10}
+                  className="text-sm"
+                >
+                  <span className="flex items-center gap-2 px-3">
+                    <link.icon className="size-4" />
+                    <span className="hidden sm:inline">{link.label}</span>
+                  </span>
+                </TiltButton>
               </a>
             ))}
           </div>
