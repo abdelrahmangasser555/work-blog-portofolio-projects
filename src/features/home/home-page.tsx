@@ -1,0 +1,371 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowRight, Flame, Rocket, Code, Zap } from "lucide-react";
+import {
+  Github,
+  LinkedIn,
+  Twitter,
+  Globe,
+} from "@/components/icons/social-icons";
+import {
+  Reveal,
+  SectionTag,
+  GlowText,
+} from "@/components/ui/shared";
+import { SolutionCard } from "@/features/home/ui/solution-card";
+import { BlogCard } from "@/features/home/ui/blog-card";
+import { Header } from "@/components/layout/header";
+
+const socialLinks = [
+  {
+    icon: Github,
+    href: "https://github.com/abdelrahmangasser555",
+    label: "GitHub",
+  },
+  {
+    icon: LinkedIn,
+    href: "https://linkedin.com/in/abdelrahmangasser",
+    label: "LinkedIn",
+  },
+  {
+    icon: Twitter,
+    href: "https://x.com/abdelrahmangsr",
+    label: "X / Twitter",
+  },
+  {
+    icon: Globe,
+    href: "https://abdelrahmangasser.com",
+    label: "Portfolio",
+  },
+];
+
+const solutions = [
+  {
+    title: "DROP-OUT",
+    description:
+      "Self-hosted file uploads in your AWS. Enterprise-grade storage with CDN, signed URLs, and orphan cleanup — without the SaaS bill.",
+    href: "/solutions/drop-out",
+    image1: null,
+    image1Alt: "DROP-OUT Dashboard",
+    image2: null,
+    image2Alt: "DROP-OUT Upload Flow",
+    tags: ["AWS", "S3", "CloudFront", "Self-hosted"],
+    repo: "abdelrahmangasser555/do-it-my-self",
+    accentColor: "orange",
+  },
+  // Add more solutions here
+];
+
+const featuredBlogs = [
+  {
+    title: "Why I stopped paying for file storage SaaS",
+    description:
+      "A deep dive into why I built my own upload pipeline and how much it costs to run on raw AWS vs paying per-seat.",
+    href: "/blog/why-i-stopped-paying-for-file-storage",
+    date: "Mar 2026",
+    readTime: "6 min read",
+    image: null,
+    tags: ["AWS", "Infrastructure", "Cost"],
+    featured: true,
+  },
+  {
+    title: "Building production upload flows with signed URLs",
+    description:
+      "The patterns I use to securely upload files directly to S3 without routing through your server.",
+    href: "/blog/signed-url-upload-patterns",
+    date: "Feb 2026",
+    readTime: "8 min read",
+    image: null,
+    tags: ["AWS", "Security", "Tutorial"],
+  },
+  {
+    title: "From solo dev to shipping products that scale",
+    description:
+      "Lessons learned from building and deploying multiple SaaS products as an entrepreneur who codes.",
+    href: "/blog/from-solo-dev-to-shipping-products",
+    date: "Jan 2026",
+    readTime: "5 min read",
+    image: null,
+    tags: ["Entrepreneurship", "Scaling"],
+  },
+];
+
+export function HomePage() {
+  return (
+    <div className="min-h-screen bg-black text-white">
+      <Header />
+
+      {/* Hero Section */}
+      <section className="relative flex min-h-screen items-center justify-center px-6 pt-16">
+        <Reveal className="relative mx-auto flex w-full max-w-5xl flex-col items-center text-center gap-8">
+          {/* Profile row with stickers */}
+          <div className="flex items-center gap-6 sm:gap-10">
+            {/* Old computer sticker — left */}
+            <motion.div
+              initial={{ opacity: 0, x: -30, rotate: -10 }}
+              animate={{ opacity: 1, x: 0, rotate: -6 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="hidden sm:block"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/flaticons/old computer saying hello.png"
+                alt="Retro computer"
+                className="size-20 md:size-28 drop-shadow-2xl"
+              />
+            </motion.div>
+
+            {/* Profile image placeholder */}
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="relative"
+            >
+              <div className="size-28 md:size-32 rounded-full border border-white/10 bg-neutral-900 flex items-center justify-center overflow-hidden">
+                <span className="text-4xl font-display font-bold text-neutral-500">
+                  AG
+                </span>
+              </div>
+              <motion.div
+                animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+                transition={{ repeat: Infinity, duration: 2.5 }}
+                className="absolute -top-1 -right-1 size-4 rounded-full bg-emerald-400 border-2 border-black"
+              />
+            </motion.div>
+
+            {/* Money sticker — right */}
+            <motion.div
+              initial={{ opacity: 0, x: 30, rotate: 10 }}
+              animate={{ opacity: 1, x: 0, rotate: 6 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="hidden sm:block"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/flaticons/money.png"
+                alt="Money"
+                className="size-20 md:size-28 drop-shadow-2xl"
+              />
+            </motion.div>
+          </div>
+
+          {/* Main headline with decorative quotes */}
+          <div className="relative">
+            <span className="absolute -top-6 -left-4 text-6xl md:text-8xl font-display text-neutral-800 leading-none select-none" aria-hidden="true">&ldquo;</span>
+            <h1 className="font-display text-[clamp(2.5rem,8vw,5.5rem)] leading-[0.92] tracking-tight">
+              I <GlowText color="orange">build</GlowText> things that
+              <br />
+              <GlowText color="pink">developers</GlowText> actually{" "}
+              <GlowText color="blue">use</GlowText>
+            </h1>
+            <span className="absolute -bottom-8 -right-4 text-6xl md:text-8xl font-display text-neutral-800 leading-none select-none" aria-hidden="true">&rdquo;</span>
+          </div>
+
+          {/* Social Links */}
+          <div className="flex items-center gap-3 mt-4">
+            {socialLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-sm text-neutral-500 transition-all hover:bg-white/[0.08] hover:text-white"
+              >
+                <link.icon className="size-4" />
+                <span className="hidden sm:inline">{link.label}</span>
+              </a>
+            ))}
+          </div>
+
+          {/* Scroll indicator */}
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="mt-8"
+          >
+            <div className="flex flex-col items-center gap-2 text-neutral-600 text-xs font-mono uppercase tracking-wider">
+              <span>scroll</span>
+              <div className="h-8 w-px bg-gradient-to-b from-neutral-600 to-transparent" />
+            </div>
+          </motion.div>
+        </Reveal>
+      </section>
+
+      {/* About / Stats Section */}
+      <section className="relative px-6 py-24">
+        <div className="relative mx-auto max-w-6xl">
+          <Reveal>
+            <div className="grid gap-6 md:grid-cols-4">
+              {[
+                {
+                  icon: Flame,
+                  value: "Shipping",
+                  label: "Always building",
+                  color: "text-orange-400",
+                },
+                {
+                  icon: Code,
+                  value: "Full Stack",
+                  label: "Frontend to infra",
+                  color: "text-cyan-400",
+                },
+                {
+                  icon: Rocket,
+                  value: "Products",
+                  label: "Not just code",
+                  color: "text-pink-400",
+                },
+                {
+                  icon: Zap,
+                  value: "Open Source",
+                  label: "Built in public",
+                  color: "text-emerald-400",
+                },
+              ].map((stat, i) => (
+                <Reveal key={stat.label} delay={i * 0.08}>
+                  <div className="rounded-2xl border border-white/5 bg-white/[0.02] p-6 text-center backdrop-blur-sm hover:border-white/10 transition-colors">
+                    <stat.icon
+                      className={`mx-auto size-6 ${stat.color} mb-3`}
+                    />
+                    <p className="font-display text-2xl font-bold text-white">
+                      {stat.value}
+                    </p>
+                    <p className="mt-1 text-xs font-mono uppercase tracking-wider text-neutral-500">
+                      {stat.label}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Solutions Section */}
+      <section id="solutions" className="relative px-6 py-24">
+        <div className="relative mx-auto max-w-6xl">
+          <Reveal className="mb-12">
+            <SectionTag>Solutions</SectionTag>
+            <h2 className="mt-6 font-display text-[clamp(2.2rem,6vw,4.5rem)] leading-[0.94] tracking-tight">
+              Products I <GlowText color="orange">shipped</GlowText>
+            </h2>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-400">
+              Each one solves a real pain I hit as a developer and entrepreneur.
+              Fork them, use them, or just steal the ideas — it&apos;s all open source.
+            </p>
+          </Reveal>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+            {solutions.map((solution, i) => (
+              <Reveal key={solution.title} delay={i * 0.08}>
+                <SolutionCard {...solution} />
+              </Reveal>
+            ))}
+
+            {/* Placeholder for next solution */}
+            <Reveal delay={0.16}>
+              <div className="flex h-full min-h-[380px] items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.01] p-8">
+                <div className="text-center">
+                  <motion.div
+                    animate={{ rotate: [0, 6, -6, 0] }}
+                    transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+                    className="mx-auto mb-4"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/flaticons/personal-computer.png"
+                      alt="Computer sticker"
+                      className="size-20 mx-auto opacity-60"
+                    />
+                  </motion.div>
+                  <p className="font-display text-xl text-neutral-500">
+                    Next solution cooking...
+                  </p>
+                  <p className="mt-2 text-sm text-neutral-600">
+                    Something new is shipping soon
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Blogs Section */}
+      <section id="blogs" className="relative px-6 py-24">
+        <div className="relative mx-auto max-w-6xl">
+          <Reveal className="mb-12">
+            <div className="flex items-start gap-6">
+              <div className="flex-1">
+                <SectionTag>Blog</SectionTag>
+                <h2 className="mt-6 font-display text-[clamp(2.2rem,6vw,4.5rem)] leading-[0.94] tracking-tight">
+                  Thoughts & <GlowText color="pink">builds</GlowText>
+                </h2>
+                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-400">
+                  Deep dives into the tools I build, the decisions behind them, and
+                  hard-won lessons from shipping real products.
+                </p>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/flaticons/blogs.png"
+                alt="Blog sticker"
+                className="hidden md:block size-24 lg:size-28 -rotate-6 opacity-80"
+              />
+            </div>
+          </Reveal>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredBlogs.map((blog, i) => (
+              <Reveal key={blog.title} delay={i * 0.08}>
+                <BlogCard {...blog} />
+              </Reveal>
+            ))}
+          </div>
+
+          {/* More blogs placeholder */}
+          <Reveal delay={0.3}>
+            <div className="mt-8 text-center">
+              <a
+                href="/blog"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-6 py-3 text-sm font-medium text-neutral-300 transition-all hover:bg-white/10 hover:text-white hover:border-pink-500/20"
+              >
+                View all posts
+                <ArrowRight className="size-4" />
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="relative border-t border-white/5 px-6 py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-col items-center gap-6 text-center">
+            <p className="font-mono text-xs uppercase tracking-[0.3em] text-neutral-600">
+              Built with obsession by AG
+            </p>
+            <div className="flex items-center gap-4">
+              {socialLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-neutral-600 transition-colors hover:text-white"
+                >
+                  <link.icon className="size-5" />
+                </a>
+              ))}
+            </div>
+            <p className="text-xs text-neutral-700">
+              &copy; {new Date().getFullYear()} Abdelrahman Gasser. Ship it or shut up.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
