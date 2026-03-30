@@ -86,7 +86,27 @@ const VARIANTS = {
     borderColor: "rgba(0,0,0,0.15)",
     glareRgb: "220,200,255",
   },
- 
+  orange: {
+    surfaceColor: "#f97316",
+    sideColor: "#c2410c",
+    textColor: "#ffffff",
+    borderColor: "rgba(0,0,0,0.25)",
+    glareRgb: "255,220,180",
+  },
+  lime: {
+    surfaceColor: "#84cc16",
+    sideColor: "#3f6212",
+    textColor: "#1a2e05",
+    borderColor: "rgba(0,0,0,0.2)",
+    glareRgb: "210,255,180",
+  },
+  emerald: {
+    surfaceColor: "#10b981",
+    sideColor: "#065f46",
+    textColor: "#ffffff",
+    borderColor: "rgba(0,0,0,0.2)",
+    glareRgb: "180,255,220",
+  },
 } as const;
 
 type VariantName = keyof typeof VARIANTS;

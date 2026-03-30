@@ -2,9 +2,9 @@ import { Github, LinkedIn, Twitter, Globe } from "@/components/icons/social-icon
 
 const socialLinks = [
   { icon: Github, href: "https://github.com/abdelrahmangasser555", label: "GitHub" },
-  { icon: LinkedIn, href: "https://linkedin.com/in/abdelrahmangasser", label: "LinkedIn" },
-  { icon: Twitter, href: "https://x.com/abdelrahmangsr", label: "X / Twitter" },
-  { icon: Globe, href: "https://abdelrahmangasser.com", label: "Portfolio" },
+  { icon: LinkedIn, href: "https://www.linkedin.com/in/abdelrahman-gasser-74571127b", label: "LinkedIn" },
+  { icon: Twitter, href: "https://x.com/gasser2005", label: "X / Twitter" },
+  { icon: Globe, href: "https://abdelrahmangasser.tailoredtech.tech/", label: "Portfolio" },
 ];
 
 const navLinks = [
@@ -21,9 +21,12 @@ export function GlobalFooter() {
         <div className="grid gap-10 md:grid-cols-4">
           {/* Brand */}
           <div className="md:col-span-2 space-y-4">
-            <span className="font-display text-3xl font-bold text-white">
-              AG<span className="text-neutral-600">.</span>
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/logos/logo white.png"
+              alt="AG Logo"
+              className="h-10 w-auto"
+            />
             <p className="max-w-sm text-sm leading-relaxed text-neutral-500">
               Entrepreneur &amp; builder. I ship open-source tools that solve real
               developer problems — then write about them.
@@ -89,7 +92,6 @@ export function GlobalFooter() {
           </p>
           <p className="font-display text-sm text-neutral-600">
             Built by <span className="text-white">AG</span>
-            <span className="text-neutral-500">.</span>
           </p>
         </div>
       </div>

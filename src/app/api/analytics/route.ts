@@ -2,6 +2,35 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongoose";
 import { Analytics, SiteVisit, SolutionAnalytics } from "@/lib/db/models/blog";
 
+async function resolveGeo(ip: string): Promise<{ country: string; city: string }> {
+  // Skip private/loopback IPs
+  if (
+    !ip ||
+    ip === "unknown" ||
+    ip.startsWith("127.") ||
+    ip.startsWith("10.") ||
+    ip.startsWith("192.168.") ||
+    ip === "::1" ||
+    ip === "localhost"
+  ) {
+    return { country: "Local", city: "" };
+  }
+
+  try {
+    const res = await fetch(`https://ip-api.com/json/${ip}?fields=status,country,city`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return { country: "Unknown", city: "" };
+    const data = await res.json();
+    if (data.status === "success") {
+      return { country: data.country || "Unknown", city: data.city || "" };
+    }
+  } catch {
+    // Geo lookup failed — non-critical
+  }
+  return { country: "Unknown", city: "" };
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -26,6 +55,7 @@ export async function POST(request: NextRequest) {
     // Solution page view tracking
     if (action === "solution") {
       const { title } = body;
+      const geo = await resolveGeo(ip);
       await SolutionAnalytics.findOneAndUpdate(
         { solutionSlug: slug },
         {
@@ -33,7 +63,7 @@ export async function POST(request: NextRequest) {
           $set: { lastViewed: new Date(), title: title || slug },
           $push: {
             viewHistory: { date: new Date(), count: 1 },
-            visitors: { ip, userAgent, referrer, visitedAt: new Date() },
+            visitors: { ip, userAgent, referrer, visitedAt: new Date(), ...geo },
           },
         },
         { upsert: true }
@@ -81,6 +111,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Default: track page view
+    const geo = await resolveGeo(ip);
     await Analytics.findOneAndUpdate(
       { blogSlug: slug },
       {
@@ -94,6 +125,7 @@ export async function POST(request: NextRequest) {
             referrer,
             visitedAt: new Date(),
             pagesVisited: [slug],
+            ...geo,
           },
         },
       },

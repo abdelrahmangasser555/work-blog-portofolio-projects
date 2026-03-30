@@ -17,6 +17,7 @@ import { TiltButton } from "@/components/ui/tilt-button";
 import { SolutionCard } from "@/features/home/ui/solution-card";
 import { BlogCard } from "@/features/home/ui/blog-card";
 import { Header } from "@/components/layout/header";
+import Image from "next/image";
 
 const socialLinks = [
   {
@@ -41,7 +42,7 @@ const socialLinks = [
     icon: Globe,
     href: "https://abdelrahmangasser.com",
     label: "Portfolio",
-    variant: "lavender" as const,
+    variant: "orange" as const,
   },
 ];
 
@@ -105,16 +106,18 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="relative"
             >
-              <div className="size-28 md:size-32 rounded-full border border-white/10 bg-neutral-900 flex items-center justify-center overflow-hidden">
-                <span className="text-4xl font-display font-bold text-neutral-500">
-                  AG
-                </span>
-              </div>
-              <motion.div
+             <Image 
+                src="/assets/personal/zoomed in front black skin.png"
+                alt="Profile picture of Abdelrahman Gasser"
+                width={160}
+                height={160}
+                className="size-40 rounded-full object-cover border-4 border-white/20"
+              />
+              {/* <motion.div
                 animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
                 transition={{ repeat: Infinity, duration: 2.5 }}
                 className="absolute -top-1 -right-1 size-4 rounded-full bg-emerald-400 border-2 border-black"
-              />
+              /> */}
             </motion.div>
 
             {/* Money sticker — right */}

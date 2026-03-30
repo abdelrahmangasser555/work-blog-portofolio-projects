@@ -44,9 +44,12 @@ export function Header() {
         >
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
             <Link href="/" className="flex items-center gap-2 group">
-              <span className="font-display text-lg font-bold tracking-tight text-white transition-transform group-hover:scale-105">
-                AG<span className="text-neutral-500">.</span>
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/logos/logo white.png"
+                alt="AG Logo"
+                className="h-8 w-auto transition-transform group-hover:scale-105"
+              />
             </Link>
 
             <nav className="flex items-center gap-1">

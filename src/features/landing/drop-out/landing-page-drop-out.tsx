@@ -307,11 +307,11 @@ export function LandingPage() {
                 className="size-16 sm:size-20 md:size-28 -rotate-6"
               />
               <span className="font-(family-name:--font-display) text-4xl sm:text-6xl md:text-8xl text-neutral-600">
-                ≠
+                =
               </span>
               <div className="text-left">
                 <p className="font-(family-name:--font-display) text-3xl sm:text-4xl md:text-6xl text-white tracking-tight">
-                  Complexity
+                  only USAGE
                 </p>
                
               </div>
