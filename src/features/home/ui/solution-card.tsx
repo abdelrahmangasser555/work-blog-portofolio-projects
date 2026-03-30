@@ -2,9 +2,9 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { GitHubStarsButton } from "@/components/ui/github-stars-button";
-import { ImageFallback } from "@/components/ui/shared";
 
 export interface SolutionCardProps {
   title: string;
@@ -85,12 +85,20 @@ export function SolutionCard({
             transition={{ type: "spring", stiffness: 260, damping: 18 }}
             className="absolute inset-4 rounded-lg overflow-hidden shadow-2xl"
           >
-            <ImageFallback
-              src={image1}
-              alt={image1Alt}
-              className="w-full h-full object-cover rounded-lg"
-              fallbackText={image1Alt}
-            />
+            {image1 ? (
+              <Image
+                src={image1}
+                alt={image1Alt}
+                fill
+                className="object-cover rounded-lg"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                quality={90}
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-neutral-900 to-neutral-800">
+                <span className="text-neutral-500 text-xs font-mono">{image1Alt}</span>
+              </div>
+            )}
           </motion.div>
 
           {/* Image 2 (front) */}
@@ -102,12 +110,20 @@ export function SolutionCard({
             transition={{ type: "spring", stiffness: 260, damping: 18 }}
             className="absolute inset-4 top-6 rounded-lg overflow-hidden shadow-2xl border border-white/10"
           >
-            <ImageFallback
-              src={image2}
-              alt={image2Alt}
-              className="w-full h-full object-cover rounded-lg"
-              fallbackText={image2Alt}
-            />
+            {image2 ? (
+              <Image
+                src={image2}
+                alt={image2Alt}
+                fill
+                className="object-cover rounded-lg"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                quality={90}
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-neutral-900 to-neutral-800">
+                <span className="text-neutral-500 text-xs font-mono">{image2Alt}</span>
+              </div>
+            )}
           </motion.div>
 
           {/* Shine effect */}

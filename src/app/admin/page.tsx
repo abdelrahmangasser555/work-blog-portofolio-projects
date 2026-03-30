@@ -19,6 +19,8 @@ import {
   Link as LinkIcon,
   ImageIcon,
   Video,
+  MapPin,
+  Activity,
 } from "lucide-react";
 import {
   InputOTP,
@@ -49,6 +51,15 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+} from "recharts";
 
 const PASSCODE = "2106";
 
@@ -230,6 +241,154 @@ function SimpleBarChart({ data }: { data: { label: string; value: number }[] }) 
         </div>
       ))}
     </div>
+  );
+}
+
+/* ── Views Over Time Chart ── */
+function ViewsOverTimeChart({ analytics }: { analytics: AnalyticsData[] }) {
+  const dateMap = new Map<string, number>();
+  for (const a of analytics) {
+    for (const v of a.viewHistory || []) {
+      const day = String(v.date).slice(0, 10);
+      dateMap.set(day, (dateMap.get(day) || 0) + v.count);
+    }
+  }
+  const data = Array.from(dateMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, count]) => ({
+      date: new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      views: count,
+    }));
+
+  if (data.length === 0) {
+    return (
+      <p className="text-sm text-neutral-500 py-8 text-center">
+        No view history yet — views will appear here as blog posts are visited.
+      </p>
+    );
+  }
+
+  return (
+    <ResponsiveContainer width="100%" height={220}>
+      <AreaChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
+        <defs>
+          <linearGradient id="viewsGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
+            <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+        <XAxis
+          dataKey="date"
+          tick={{ fontSize: 11, fill: "#737373" }}
+          tickLine={false}
+          axisLine={false}
+        />
+        <YAxis
+          allowDecimals={false}
+          tick={{ fontSize: 11, fill: "#737373" }}
+          tickLine={false}
+          axisLine={false}
+        />
+        <Tooltip
+          contentStyle={{
+            backgroundColor: "#0a0a0a",
+            border: "1px solid rgba(255,255,255,0.1)",
+            borderRadius: "8px",
+            fontSize: "12px",
+          }}
+          labelStyle={{ color: "#e5e5e5" }}
+          itemStyle={{ color: "#06b6d4" }}
+        />
+        <Area
+          type="monotone"
+          dataKey="views"
+          stroke="#06b6d4"
+          strokeWidth={2}
+          fill="url(#viewsGradient)"
+          dot={false}
+          activeDot={{ r: 4, fill: "#06b6d4" }}
+        />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+/* ── Geo Breakdown ── */
+function GeoBreakdown({ analytics }: { analytics: AnalyticsData[] }) {
+  const countryMap = new Map<string, number>();
+  const cityMap = new Map<string, number>();
+  for (const a of analytics) {
+    for (const v of a.visitors || []) {
+      const country = v.country || "Unknown";
+      countryMap.set(country, (countryMap.get(country) || 0) + 1);
+      if (v.city) {
+        const city = `${v.city}${v.country ? `, ${v.country}` : ""}`;
+        cityMap.set(city, (cityMap.get(city) || 0) + 1);
+      }
+    }
+  }
+  const countries = Array.from(countryMap.entries())
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 10)
+    .map(([label, value]) => ({ label, value }));
+  const cities = Array.from(cityMap.entries())
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 5)
+    .map(([label, value]) => ({ label, value }));
+
+  if (countries.length === 0) {
+    return (
+      <p className="text-sm text-neutral-500 py-4 text-center">
+        No geographic data yet — visitor locations will appear once blog posts are visited.
+      </p>
+    );
+  }
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <div>
+        <p className="text-xs uppercase tracking-wider text-neutral-500 font-mono mb-3">By Country</p>
+        <SimpleBarChart data={countries} />
+      </div>
+      {cities.length > 0 && (
+        <div>
+          <p className="text-xs uppercase tracking-wider text-neutral-500 font-mono mb-3">Top Cities</p>
+          <SimpleBarChart data={cities} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Post Trend Badge ── */
+function PostTrend({ viewHistory }: { viewHistory: { date: string; count: number }[] }) {
+  const now = Date.now();
+  const msPerDay = 86_400_000;
+  const last7 = viewHistory
+    .filter((v) => now - new Date(v.date).getTime() <= 7 * msPerDay)
+    .reduce((s, v) => s + v.count, 0);
+  const prev7 = viewHistory
+    .filter((v) => {
+      const age = now - new Date(v.date).getTime();
+      return age > 7 * msPerDay && age <= 14 * msPerDay;
+    })
+    .reduce((s, v) => s + v.count, 0);
+  const diff = last7 - prev7;
+  if (last7 === 0) return null;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-mono ${
+        diff > 0
+          ? "bg-emerald-500/15 text-emerald-400"
+          : diff < 0
+          ? "bg-red-500/15 text-red-400"
+          : "bg-white/5 text-neutral-400"
+      }`}
+    >
+      <Activity className="size-3" />
+      {last7} last 7d {diff !== 0 ? `(${diff > 0 ? "+" : ""}${diff} vs prev)` : ""}
+    </span>
   );
 }
 
@@ -821,10 +980,36 @@ function Dashboard() {
               </TabsList>
 
               <TabsContent value="analytics" className="space-y-6">
+                {/* Views Over Time */}
                 <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6">
-                  <h2 className="font-display text-lg text-white mb-4">
-                    Views by Blog Post
-                  </h2>
+                  <div className="flex items-center gap-2 mb-1">
+                    <TrendingUp className="size-4 text-cyan-400" />
+                    <h2 className="font-display text-lg text-white">Views Over Time</h2>
+                  </div>
+                  <p className="text-xs text-neutral-500 font-mono mb-5">
+                    Combined daily views across all blog posts
+                  </p>
+                  <ViewsOverTimeChart analytics={analytics} />
+                </div>
+
+                {/* Geographic Distribution */}
+                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6">
+                  <div className="flex items-center gap-2 mb-1">
+                    <MapPin className="size-4 text-emerald-400" />
+                    <h2 className="font-display text-lg text-white">Geographic Distribution</h2>
+                  </div>
+                  <p className="text-xs text-neutral-500 font-mono mb-5">
+                    Where your readers are coming from
+                  </p>
+                  <GeoBreakdown analytics={analytics} />
+                </div>
+
+                {/* Views by Post */}
+                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <BarChart3 className="size-4 text-blue-400" />
+                    <h2 className="font-display text-lg text-white">Views by Blog Post</h2>
+                  </div>
                   {chartData.length > 0 ? (
                     <SimpleBarChart data={chartData} />
                   ) : (
@@ -832,31 +1017,64 @@ function Dashboard() {
                   )}
                 </div>
 
+                {/* Per-Post Analytics */}
                 <div className="space-y-4">
-                  <h2 className="font-display text-lg text-white">
-                    Per-Post Analytics
-                  </h2>
-                  {analytics.map((a) => (
-                    <div
-                      key={a.blogSlug}
-                      className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium text-white font-mono">
-                          {a.blogSlug}
-                        </h3>
-                        <VisitorDetailModal visitors={a.visitors || []} />
+                  <h2 className="font-display text-lg text-white">Per-Post Analytics</h2>
+                  {analytics.map((a) => {
+                    const topCountries = Array.from(
+                      (a.visitors || []).reduce((m, v) => {
+                        const c = v.country || "Unknown";
+                        m.set(c, (m.get(c) || 0) + 1);
+                        return m;
+                      }, new Map<string, number>())
+                    )
+                      .sort(([, x], [, y]) => y - x)
+                      .slice(0, 3);
+
+                    return (
+                      <div
+                        key={a.blogSlug}
+                        className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5 space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-3 flex-wrap">
+                          <h3 className="text-sm font-medium text-white font-mono">
+                            {a.blogSlug}
+                          </h3>
+                          <div className="flex items-center gap-3">
+                            <PostTrend viewHistory={a.viewHistory || []} />
+                            <VisitorDetailModal visitors={a.visitors || []} />
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-4 text-xs text-neutral-400 font-mono">
+                          <span className="flex items-center gap-1">
+                            <Eye className="size-3" /> {a.views} views
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Users className="size-3" /> {a.visitors?.length || 0} visitors
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="size-3" /> {a.totalTimeSpent || 0}s total
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Activity className="size-3" /> {a.avgTimeSpent || 0}s avg
+                          </span>
+                        </div>
+                        {topCountries.length > 0 && (
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <MapPin className="size-3 text-neutral-600 shrink-0" />
+                            {topCountries.map(([country, count]) => (
+                              <span
+                                key={country}
+                                className="rounded bg-white/5 px-2 py-0.5 text-[10px] font-mono text-neutral-400"
+                              >
+                                {country} &middot; {count}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <div className="mt-3 flex gap-6 text-xs text-neutral-400 font-mono">
-                        <span>{a.views} views</span>
-                        <span>{a.visitors?.length || 0} visitors</span>
-                        <span>{a.totalTimeSpent || 0}s total time</span>
-                        <span>
-                          {a.avgTimeSpent || 0}s avg
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                   {analytics.length === 0 && (
                     <p className="text-sm text-neutral-500">
                       No analytics recorded yet. Visit some blog posts first.

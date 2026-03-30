@@ -447,7 +447,7 @@ export function LandingPage() {
         <div className="relative mx-auto grid w-full max-w-6xl gap-8 sm:gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-center">
           <Reveal className="space-y-5 sm:space-y-6">
             <SectionTag>final cta</SectionTag>
-            <h2 className="font-(family-name:--font-display) text-[clamp(4rem,13vw,10rem)] leading-[0.88] tracking-tight">
+            <h2 className="font-(family-name:--font-display) text-[clamp(4rem,7vw,10rem)] leading-[0.88] tracking-tight">
               <GlowText color="orange">Fork</GlowText> it.
               <br />
               <GlowText color="pink">Own</GlowText> it.
@@ -490,13 +490,11 @@ export function LandingPage() {
                   See setup video
                 </TiltButton>
               </a>
+            <GitHubStarsButton repo="abdelrahmangasser555/do-it-my-self" size="default" />
             </div>
 
-            <GitHubStarsButton repo="abdelrahmangasser555/do-it-my-self" size="default" />
 
-            <p className="font-(family-name:--font-mono) text-xs uppercase tracking-[0.35em] text-neutral-500">
-              fork + install + bucket + snippet
-            </p>
+          
           </Reveal>
 
           <Reveal delay={0.1}>
