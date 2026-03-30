@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongoose";
-import { Analytics, SiteVisit } from "@/lib/db/models/blog";
+import { Analytics, SiteVisit, BlogReaction } from "@/lib/db/models/blog";
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,6 +17,13 @@ export async function GET(request: NextRequest) {
         .limit(100)
         .lean();
       return NextResponse.json(visits);
+    }
+
+    if (type === "reactions") {
+      const reactions = await BlogReaction.find({})
+        .sort({ createdAt: -1 })
+        .lean();
+      return NextResponse.json(reactions);
     }
 
     const analytics = await Analytics.find({}).lean();

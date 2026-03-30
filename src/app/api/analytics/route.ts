@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongoose";
-import { Analytics, SiteVisit, SolutionAnalytics } from "@/lib/db/models/blog";
+import { Analytics, SiteVisit, SolutionAnalytics, BlogReaction, HomeAnalytics, Blog } from "@/lib/db/models/blog";
 
 async function resolveGeo(ip: string): Promise<{ country: string; city: string }> {
   // Skip private/loopback IPs
@@ -29,6 +29,16 @@ async function resolveGeo(ip: string): Promise<{ country: string; city: string }
     // Geo lookup failed — non-critical
   }
   return { country: "Unknown", city: "" };
+}
+
+async function getReactionCounts(blogSlug: string) {
+  const reactions = await BlogReaction.find({ blogSlug }).lean();
+  const counts = { like: 0, helpful: 0, dislike: 0 };
+  for (const r of reactions) {
+    const reaction = (r as { reaction: string }).reaction;
+    if (reaction in counts) counts[reaction as keyof typeof counts]++;
+  }
+  return counts;
 }
 
 export async function POST(request: NextRequest) {
@@ -84,6 +94,60 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
+    // Blog reaction tracking
+    if (action === "reaction") {
+      const { reaction, visitorId } = body;
+      if (!visitorId || typeof visitorId !== "string") {
+        return NextResponse.json({ error: "Missing visitorId" }, { status: 400 });
+      }
+
+      if (reaction === null || reaction === undefined) {
+        // Remove reaction
+        await BlogReaction.deleteOne({ blogSlug: slug, visitorId });
+      } else {
+        if (!["like", "helpful", "dislike"].includes(reaction)) {
+          return NextResponse.json({ error: "Invalid reaction" }, { status: 400 });
+        }
+        await BlogReaction.findOneAndUpdate(
+          { blogSlug: slug, visitorId },
+          { $set: { reaction, createdAt: new Date() } },
+          { upsert: true }
+        );
+      }
+
+      // Return updated counts
+      const counts = await getReactionCounts(slug);
+      return NextResponse.json({ success: true, counts });
+    }
+
+    // Home page visit tracking
+    if (action === "home-visit") {
+      const { visitorId } = body;
+      const geo = await resolveGeo(ip);
+      await HomeAnalytics.create({
+        visitorId: visitorId || "anonymous",
+        ip,
+        userAgent,
+        referrer,
+        visitedAt: new Date(),
+        ...geo,
+      });
+      return NextResponse.json({ success: true });
+    }
+
+    // Home page time tracking
+    if (action === "home-time") {
+      const { visitorId, timeSpent } = body;
+      if (typeof timeSpent === "number" && timeSpent > 0 && visitorId) {
+        await HomeAnalytics.findOneAndUpdate(
+          { visitorId, timeSpent: 0 },
+          { $set: { timeSpent } },
+          { sort: { createdAt: -1 } }
+        );
+      }
+      return NextResponse.json({ success: true });
+    }
+
     if (action === "time") {
       const { timeSpent } = body;
       if (typeof timeSpent === "number" && timeSpent > 0) {
@@ -112,25 +176,28 @@ export async function POST(request: NextRequest) {
 
     // Default: track page view
     const geo = await resolveGeo(ip);
-    await Analytics.findOneAndUpdate(
-      { blogSlug: slug },
-      {
-        $inc: { views: 1 },
-        $set: { lastViewed: new Date() },
-        $push: {
-          viewHistory: { date: new Date(), count: 1 },
-          visitors: {
-            ip,
-            userAgent,
-            referrer,
-            visitedAt: new Date(),
-            pagesVisited: [slug],
-            ...geo,
+    await Promise.all([
+      Analytics.findOneAndUpdate(
+        { blogSlug: slug },
+        {
+          $inc: { views: 1 },
+          $set: { lastViewed: new Date() },
+          $push: {
+            viewHistory: { date: new Date(), count: 1 },
+            visitors: {
+              ip,
+              userAgent,
+              referrer,
+              visitedAt: new Date(),
+              pagesVisited: [slug],
+              ...geo,
+            },
           },
         },
-      },
-      { upsert: true }
-    );
+        { upsert: true }
+      ),
+      Blog.findOneAndUpdate({ slug }, { $inc: { views: 1 } }),
+    ]);
 
     return NextResponse.json({ success: true });
   } catch {
@@ -145,8 +212,26 @@ export async function GET(request: NextRequest) {
   try {
     const slug = request.nextUrl.searchParams.get("slug");
     const all = request.nextUrl.searchParams.get("all");
+    const type = request.nextUrl.searchParams.get("type");
 
     const db = await connectDB();
+
+    // Reaction counts for a blog post
+    if (type === "reactions" && slug) {
+      if (!db) return NextResponse.json({ counts: { like: 0, helpful: 0, dislike: 0 } });
+      const counts = await getReactionCounts(slug);
+      return NextResponse.json({ counts });
+    }
+
+    // Home analytics
+    if (type === "home") {
+      if (!db) return NextResponse.json([]);
+      const homeVisits = await HomeAnalytics.find({})
+        .sort({ createdAt: -1 })
+        .limit(500)
+        .lean();
+      return NextResponse.json(homeVisits);
+    }
 
     if (all === "true") {
       if (!db) return NextResponse.json([]);

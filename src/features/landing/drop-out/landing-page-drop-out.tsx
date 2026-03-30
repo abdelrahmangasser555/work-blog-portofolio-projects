@@ -142,9 +142,9 @@ const comparisonRows = [
 
 const socialLinks = [
   { icon: Github, href: "https://github.com/abdelrahmangasser555", label: "GitHub" },
-  { icon: LinkedIn, href: "https://linkedin.com/in/abdelrahmangasser", label: "LinkedIn" },
-  { icon: Twitter, href: "https://x.com/abdelrahmangsr", label: "X / Twitter" },
-  { icon: Globe, href: "https://abdelrahmangasser.com", label: "Portfolio" },
+  { icon: LinkedIn, href: "https://www.linkedin.com/in/abdelrahman-gasser-74571127b", label: "LinkedIn" },
+  { icon: Twitter, href: "https://x.com/gasser2005", label: "X / Twitter" },
+  { icon: Globe, href: "https://abdelrahmangasser.tailoredtech.tech/", label: "Portfolio" },
 ];
 
 export function LandingPage() {
@@ -311,7 +311,7 @@ export function LandingPage() {
               </span>
               <div className="text-left">
                 <p className="font-(family-name:--font-display) text-3xl sm:text-4xl md:text-6xl text-white tracking-tight">
-                  only USAGE
+                  USAGE ONLY
                 </p>
                
               </div>

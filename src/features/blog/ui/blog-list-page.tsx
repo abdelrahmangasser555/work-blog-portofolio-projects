@@ -1,13 +1,9 @@
-"use client";
+'use client';
 
-import {
-  GlowText,
-  Reveal,
-  SectionTag,
-} from "@/components/ui/shared";
-import { BlogCard } from "@/features/home/ui/blog-card";
-import { Header } from "@/components/layout/header";
-import type { BlogPost } from "@/lib/db/models/blog";
+import { GlowText, Reveal, SectionTag } from '@/components/ui/shared';
+import { BlogCard } from '@/features/home/ui/blog-card';
+import { Header } from '@/components/layout/header';
+import type { BlogPost } from '@/lib/db/models/blog';
 
 export function BlogListPage({ posts }: { posts: BlogPost[] }) {
   return (
@@ -21,8 +17,8 @@ export function BlogListPage({ posts }: { posts: BlogPost[] }) {
             The <GlowText color="blue">Blog</GlowText>
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-400">
-            Deep dives, hard opinions, and build logs from someone who ships first and
-            writes docs second.
+            Deep dives, hard opinions, and build logs from someone who ships first and writes docs
+            second.
           </p>
         </Reveal>
 
@@ -33,9 +29,9 @@ export function BlogListPage({ posts }: { posts: BlogPost[] }) {
                 title={post.title}
                 description={post.description}
                 href={`/blog/${post.slug}`}
-                date={new Date(post.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  year: "numeric",
+                date={new Date(post.createdAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  year: 'numeric',
                 })}
                 readTime={post.readTime}
                 image={post.coverImage}
@@ -48,9 +44,7 @@ export function BlogListPage({ posts }: { posts: BlogPost[] }) {
 
         {posts.length === 0 && (
           <div className="py-20 text-center">
-            <p className="font-display text-2xl text-neutral-500">
-              No posts yet — stay tuned.
-            </p>
+            <p className="font-display text-2xl text-neutral-500">No posts yet — stay tuned.</p>
           </div>
         )}
       </div>

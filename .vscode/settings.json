@@ -1,0 +1,43 @@
+{
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // --- Format on save ---
+  "editor.formatOnSave": true,
+
+  // Optional: format on paste & type
+  "editor.formatOnPaste": true,
+  "editor.formatOnType": false,
+
+  // --- Ensure ESLint + Prettier work together ---
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true
+  },
+
+  // --- Apply to all languages ---
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // --- Prettier behavior ---
+  "prettier.requireConfig": false,
+  "prettier.useEditorConfig": true,
+
+  // Opinionated defaults (you can tweak)
+  "prettier.semi": true,
+  "prettier.singleQuote": true,
+  "prettier.trailingComma": "all",
+  "prettier.printWidth": 100,
+  "prettier.tabWidth": 2
+}

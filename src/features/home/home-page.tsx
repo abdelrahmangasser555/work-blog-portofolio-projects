@@ -18,6 +18,7 @@ import { SolutionCard } from "@/features/home/ui/solution-card";
 import { BlogCard } from "@/features/home/ui/blog-card";
 import { Header } from "@/components/layout/header";
 import Image from "next/image";
+import { useHomeAnalytics } from "@/lib/hooks/use-home-analytics";
 
 const socialLinks = [
   {
@@ -28,19 +29,19 @@ const socialLinks = [
   },
   {
     icon: LinkedIn,
-    href: "https://linkedin.com/in/abdelrahmangasser",
+    href: "https://www.linkedin.com/in/abdelrahman-gasser-74571127b",
     label: "LinkedIn",
     variant: "steel" as const,
   },
   {
     icon: Twitter,
-    href: "https://x.com/abdelrahmangsr",
+    href: "https://x.com/gasser2005",
     label: "X / Twitter",
     variant: "dark" as const,
   },
   {
     icon: Globe,
-    href: "https://abdelrahmangasser.com",
+    href: "https://abdelrahmangasser.tailoredtech.tech/",
     label: "Portfolio",
     variant: "orange" as const,
   },
@@ -75,6 +76,8 @@ interface BlogProp {
 }
 
 export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
+  useHomeAnalytics();
+
   return (
     <div className="min-h-screen bg-black text-white">
       <Header />

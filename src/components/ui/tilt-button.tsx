@@ -107,6 +107,13 @@ const VARIANTS = {
     borderColor: "rgba(0,0,0,0.2)",
     glareRgb: "180,255,220",
   },
+  error : {
+    surfaceColor: "#ef4444",
+    sideColor: "#991b1b",
+    textColor: "#ffffff",
+    borderColor: "rgba(0,0,0,0.3)",
+    glareRgb: "255,200,200",
+  }
 } as const;
 
 type VariantName = keyof typeof VARIANTS;

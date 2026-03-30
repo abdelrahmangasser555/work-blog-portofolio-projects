@@ -59,7 +59,38 @@ export interface SolutionData {
     ip: string;
     userAgent: string;
     referrer: string;
+    country: string;
+    city: string;
     visitedAt: string;
     timeSpent: number;
   }[];
+}
+
+export interface SubscriberData {
+  _id: string;
+  email: string;
+  subscribedAt: string;
+  source: string;
+  createdAt: string;
+}
+
+export interface BlogReactionData {
+  _id: string;
+  blogSlug: string;
+  visitorId: string;
+  reaction: 'like' | 'helpful' | 'dislike';
+  createdAt: string;
+}
+
+export interface HomeVisitData {
+  _id: string;
+  visitorId: string;
+  ip: string;
+  userAgent: string;
+  referrer: string;
+  country: string;
+  city: string;
+  visitedAt: string;
+  timeSpent: number;
+  createdAt: string;
 }

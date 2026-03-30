@@ -1,17 +1,28 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useRef, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, Eye, Tag, ExternalLink } from "lucide-react";
-import type { BlogPost } from "@/lib/db/models/blog";
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence, animate } from 'framer-motion';
+import Link from 'next/link';
+import Image from 'next/image';
 import {
-  GlowText,
-  Reveal,
-  ImageFallback,
-} from "@/components/ui/shared";
-import { Header } from "@/components/layout/header";
-import { TiltButton } from "@/components/ui/tilt-button";
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Eye,
+  Tag,
+  ExternalLink,
+  ThumbsUp,
+  Lightbulb,
+  ThumbsDown,
+  Mail,
+  Check,
+  Loader2,
+} from 'lucide-react';
+import type { BlogPost } from '@/lib/db/models/blog';
+import { GlowText, Reveal, ImageFallback } from '@/components/ui/shared';
+import { Header } from '@/components/layout/header';
+import { TiltButton } from '@/components/ui/tilt-button';
+import { useBlogReactions, useSubscription } from '@/lib/hooks/use-blog-interactions';
 
 /* ── Social Icons ── */
 function TwitterIcon({ className }: { className?: string }) {
@@ -40,15 +51,13 @@ function DailyDevIcon({ className }: { className?: string }) {
 
 /* ── YouTube Embed ── */
 function YouTubeEmbed({ url }: { url: string }) {
-  const match = url.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
-  );
+  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
   if (!match) return null;
   const videoId = match[1];
 
   return (
     <div className="my-8 overflow-hidden rounded-xl border border-white/10">
-      <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+      <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${videoId}`}
           title="YouTube video"
@@ -70,8 +79,8 @@ function extractHeadings(content: string) {
     const text = match[2].trim();
     const id = text
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
     headings.push({ level: match[1].length, text, id });
   }
   return headings;
@@ -79,7 +88,7 @@ function extractHeadings(content: string) {
 
 function TableOfContents({ content }: { content: string }) {
   const headings = useMemo(() => extractHeadings(content), [content]);
-  const [activeId, setActiveId] = useState("");
+  const [activeId, setActiveId] = useState('');
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -90,7 +99,7 @@ function TableOfContents({ content }: { content: string }) {
           }
         }
       },
-      { rootMargin: "-80px 0px -60% 0px", threshold: 0.1 }
+      { rootMargin: '-80px 0px -60% 0px', threshold: 0.1 },
     );
 
     for (const h of headings) {
@@ -113,16 +122,8 @@ function TableOfContents({ content }: { content: string }) {
           key={h.id}
           href={`#${h.id}`}
           className={`block text-[13px] leading-relaxed transition-colors ${
-            h.level === 1
-              ? "font-medium"
-              : h.level === 2
-              ? "pl-3"
-              : "pl-6 text-[12px]"
-          } ${
-            activeId === h.id
-              ? "text-white"
-              : "text-neutral-600 hover:text-neutral-300"
-          }`}
+            h.level === 1 ? 'font-medium' : h.level === 2 ? 'pl-3' : 'pl-6 text-[12px]'
+          } ${activeId === h.id ? 'text-white' : 'text-neutral-600 hover:text-neutral-300'}`}
         >
           {h.text}
         </a>
@@ -135,46 +136,56 @@ function TableOfContents({ content }: { content: string }) {
 function MarkdownRenderer({ content }: { content: string }) {
   const html = content
     .replace(/^### (.+)$/gm, (_m: string, p1: string) => {
-      const id = p1.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const id = p1
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
       return `<h3 id="${id}" class="mt-10 mb-3 scroll-mt-24 font-display text-lg font-bold text-white border-b border-white/[0.06] pb-2">${p1}</h3>`;
     })
     .replace(/^## (.+)$/gm, (_m: string, p1: string) => {
-      const id = p1.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const id = p1
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
       return `<h2 id="${id}" class="mt-12 mb-4 scroll-mt-24 font-display text-2xl font-bold text-white">${p1}</h2>`;
     })
     .replace(/^# (.+)$/gm, (_m: string, p1: string) => {
-      const id = p1.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const id = p1
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
       return `<h1 id="${id}" class="mt-12 mb-5 scroll-mt-24 font-display text-3xl font-bold text-white">${p1}</h1>`;
     })
     .replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
-    .replace(/^> (.+)$/gm, '<blockquote class="my-6 border-l-2 border-neutral-700 pl-4 pr-3 text-neutral-400 italic">$1</blockquote>')
+    .replace(
+      /^> (.+)$/gm,
+      '<blockquote class="my-6 border-l-2 border-neutral-700 pl-4 pr-3 text-neutral-400 italic">$1</blockquote>',
+    )
     .replace(/^- (.+)$/gm, '<li class="ml-4 mb-1 text-neutral-300 list-disc">$1</li>')
     .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 mb-1 text-neutral-300 list-decimal">$1</li>')
     .replace(
       /```(\w*)\n([\s\S]*?)```/g,
       '<div class="my-6 rounded-xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden">' +
         '<div class="flex items-center gap-2 px-4 py-2 border-b border-white/[0.06] bg-white/[0.02]">' +
-          '<div class="flex gap-1.5"><span class="size-2.5 rounded-full bg-neutral-700"></span><span class="size-2.5 rounded-full bg-neutral-700"></span><span class="size-2.5 rounded-full bg-neutral-700"></span></div>' +
-          '<span class="ml-2 text-[10px] font-mono uppercase tracking-wider text-neutral-600">$1</span>' +
+        '<div class="flex gap-1.5"><span class="size-2.5 rounded-full bg-neutral-700"></span><span class="size-2.5 rounded-full bg-neutral-700"></span><span class="size-2.5 rounded-full bg-neutral-700"></span></div>' +
+        '<span class="ml-2 text-[10px] font-mono uppercase tracking-wider text-neutral-600">$1</span>' +
         '</div>' +
         '<pre class="overflow-x-auto p-4"><code class="text-sm text-emerald-300/90 font-mono leading-relaxed">$2</code></pre>' +
-      '</div>'
+        '</div>',
+    )
+    .replace(/\[youtube\]\(([^)]+)\)/g, '<div data-youtube="$1"></div>')
+    .replace(
+      /`([^`]+)`/g,
+      '<code class="rounded bg-white/[0.08] px-1.5 py-0.5 text-[13px] text-neutral-200 font-mono">$1</code>',
     )
     .replace(
-      /\[youtube\]\(([^)]+)\)/g,
-      '<div data-youtube="$1"></div>'
+      /\[([^\]]+)\]\(([^)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline decoration-cyan-800 underline-offset-2 hover:decoration-cyan-400 transition-colors">$1</a>',
     )
-    .replace(/`([^`]+)`/g, '<code class="rounded bg-white/[0.08] px-1.5 py-0.5 text-[13px] text-neutral-200 font-mono">$1</code>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline decoration-cyan-800 underline-offset-2 hover:decoration-cyan-400 transition-colors">$1</a>')
     .replace(/\n\n/g, '</p><p class="my-4 text-neutral-300 leading-[1.8]">')
     .replace(/^(?!<[hblupda])(.+)$/gm, '<p class="my-4 text-neutral-300 leading-[1.8]">$1</p>');
 
-  return (
-    <div
-      className="prose-custom"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  return <div className="prose-custom" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /* ── Sticky Blog Header ── */
@@ -185,8 +196,8 @@ function BlogScrollHeader({ post }: { post: BlogPost }) {
     function onScroll() {
       setShow(window.scrollY > 400);
     }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
@@ -204,9 +215,7 @@ function BlogScrollHeader({ post }: { post: BlogPost }) {
               <span className="text-[9px] font-bold text-neutral-400">AG</span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-white">
-                {post.title}
-              </p>
+              <p className="truncate text-sm font-medium text-white">{post.title}</p>
             </div>
             <Link
               href="/blog"
@@ -221,20 +230,59 @@ function BlogScrollHeader({ post }: { post: BlogPost }) {
   );
 }
 
-/* ── Page View Tracker ── */
-function usePageViewTracker(slug: string) {
+/* ── Live Views (tracks page view + fetches live count) ── */
+function useLiveViews(slug: string): number | null {
+  const [views, setViews] = useState<number | null>(null);
   const tracked = useRef(false);
 
   useEffect(() => {
     if (tracked.current) return;
     tracked.current = true;
 
-    fetch("/api/analytics", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    fetch('/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slug }),
-    }).catch(() => {});
+    })
+      .then(() => fetch(`/api/analytics?slug=${encodeURIComponent(slug)}`))
+      .then((r) => r.json())
+      .then((data) => {
+        if (typeof data.views === 'number') setViews(data.views);
+      })
+      .catch(() => {});
   }, [slug]);
+
+  return views;
+}
+
+/* ── Animated Counter ── */
+function AnimatedCounter({ value }: { value: number }) {
+  const [display, setDisplay] = useState('0');
+  const prevRef = useRef(0);
+
+  useEffect(() => {
+    const from = prevRef.current;
+    prevRef.current = value;
+    if (value === 0) return;
+
+    const controls = animate(from, value, {
+      duration: 1.8,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(Math.round(v).toLocaleString()),
+    });
+    return () => controls.stop();
+  }, [value]);
+
+  return (
+    <motion.span
+      key={value}
+      initial={{ opacity: 0.4, y: 5 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {display}
+    </motion.span>
+  );
 }
 
 /* ── Time Spent Tracker ── */
@@ -248,29 +296,165 @@ function useTimeTracker(slug: string) {
       const seconds = Math.round((Date.now() - start) / 1000);
       if (seconds > 2) {
         navigator.sendBeacon(
-          "/api/analytics",
-          JSON.stringify({ slug, action: "time", timeSpent: seconds })
+          '/api/analytics',
+          JSON.stringify({ slug, action: 'time', timeSpent: seconds }),
         );
       }
     }
 
-    window.addEventListener("beforeunload", sendTime);
+    window.addEventListener('beforeunload', sendTime);
     return () => {
       sendTime();
-      window.removeEventListener("beforeunload", sendTime);
+      window.removeEventListener('beforeunload', sendTime);
     };
   }, [slug]);
 }
 
+/* ── Blog Reaction Buttons ── */
+function BlogReactionButtons({ slug }: { slug: string }) {
+  const { counts, userReaction, react, loading } = useBlogReactions(slug);
+
+  const buttons: Array<{
+    type: 'like' | 'helpful' | 'dislike';
+    icon: typeof ThumbsUp;
+    label: string;
+    activeVariant: 'lime' | 'gold' | 'arcade' | 'error';
+  }> = [
+    { type: 'like', icon: ThumbsUp, label: 'Like', activeVariant: 'lime' },
+    { type: 'helpful', icon: Lightbulb, label: 'Helpful', activeVariant: 'gold' },
+    { type: 'dislike', icon: ThumbsDown, label: 'Dislike', activeVariant: 'error' },
+  ];
+
+  return (
+    <div className="mt-12 rounded-2xl border border-white/8 bg-white/2 p-5 sm:p-6">
+      <p className="mb-5 text-center text-sm text-neutral-400">
+        help me make better content so tell me your opinion
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {buttons.map(({ type, icon: Icon, label, activeVariant }) => {
+          const isActive = userReaction === type;
+          const count = counts[type];
+          return (
+            <TiltButton
+              key={type}
+              variant={activeVariant}
+              height={36}
+              elevation={5}
+              radius={10}
+              className="text-sm"
+              disabled={loading}
+              onClick={() => react(type)}
+            >
+              <span className="flex items-center gap-2 px-3">
+                <Icon className="size-4" />
+                <span className="ml-2 ">{label}</span>
+                {count > 0 && (
+                  <span className="ml-2 rounded-full bg-black/25 px-1.5 py-0.5 text-[10px] font-mono">
+                    {count}
+                  </span>
+                )}
+              </span>
+            </TiltButton>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ── Subscribe Section ── */
+function SubscribeSection() {
+  const { isSubscribed, subscribe } = useSubscription();
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!email.trim()) return;
+      setStatus('loading');
+      setErrorMsg('');
+      try {
+        const result = await subscribe(email.trim());
+        if (result.success) {
+          setStatus('success');
+          setEmail('');
+        } else {
+          setStatus('error');
+          setErrorMsg(result.error || 'Something went wrong');
+        }
+      } catch {
+        setStatus('error');
+        setErrorMsg('Failed to subscribe');
+      }
+    },
+    [email, subscribe],
+  );
+
+  if (isSubscribed || status === 'success') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mt-8 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-8 text-center"
+      >
+        <img src="/assets/flaticons/stay connected.png" className="mx-auto w-32 mb-2" />
+        <p className="font-display text-lg text-white">You&apos;re subscribed!</p>
+        <p className="mt-1 text-sm text-neutral-400">
+          You&apos;ll be notified when new posts & solutions drop.
+        </p>
+      </motion.div>
+    );
+  }
+
+  return (
+    <div className="mt-8 rounded-2xl border border-white/8 bg-linear-to-br from-white/3 to-transparent p-6 sm:p-8 text-center">
+      <img src="/assets/flaticons/stay connected.png" className="mx-auto w-32 mb-2" />
+      <p className="font-display text-xl text-white">
+        Stay in the <GlowText color="orange">loop</GlowText>
+      </p>
+      <p className="mt-1 text-sm text-neutral-400">
+        Get notified when I publish new articles & solutions. No spam, ever.
+      </p>
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto mt-5 flex max-w-sm flex-col gap-2 sm:flex-row"
+      >
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="your@email.com"
+          required
+          className="flex-1 rounded-xl border border-white/8 bg-white/3 px-4 py-2.5 text-sm text-white placeholder:text-neutral-600 focus:border-orange-500/40 focus:outline-none focus:ring-1 focus:ring-orange-500/20"
+        />
+        <TiltButton
+          type="submit"
+          variant="orange"
+          disabled={status === 'loading'}
+          radius={12}
+          elevation={8}
+        >
+          {status === 'loading' ? <Loader2 className="size-4 animate-spin" /> : 'Subscribe'}
+          {status === 'loading' && 'subscribing'}
+        </TiltButton>
+      </form>
+      {status === 'error' && <p className="mt-2 text-xs text-red-400">{errorMsg}</p>}
+    </div>
+  );
+}
+
 /* ── Main Component ── */
 export function BlogPostPage({ post }: { post: BlogPost }) {
-  usePageViewTracker(post.slug);
+  const liveViews = useLiveViews(post.slug);
   useTimeTracker(post.slug);
+  const viewCount = liveViews ?? post.views;
 
   const socialLinks = [
-    post.twitterUrl && { icon: TwitterIcon, href: post.twitterUrl, label: "Twitter / X" },
-    post.mediumUrl && { icon: MediumIcon, href: post.mediumUrl, label: "Medium" },
-    post.dailyDevUrl && { icon: DailyDevIcon, href: post.dailyDevUrl, label: "daily.dev" },
+    post.twitterUrl && { icon: TwitterIcon, href: post.twitterUrl, label: 'Twitter / X' },
+    post.mediumUrl && { icon: MediumIcon, href: post.mediumUrl, label: 'Medium' },
+    post.dailyDevUrl && { icon: DailyDevIcon, href: post.dailyDevUrl, label: 'daily.dev' },
   ].filter(Boolean) as { icon: React.FC<{ className?: string }>; href: string; label: string }[];
 
   return (
@@ -278,7 +462,7 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
       <Header />
       <BlogScrollHeader post={post} />
 
-      <div className="relative mx-auto max-w-7xl px-6 pt-28 pb-20">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-24 sm:pt-28 pb-16 sm:pb-20">
         <div className="lg:grid lg:grid-cols-[1fr_220px] lg:gap-12">
           {/* Main content */}
           <article className="min-w-0">
@@ -313,9 +497,9 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
                 <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-neutral-500">
                   <span className="flex items-center gap-1.5 font-mono">
                     <Calendar className="size-3.5" />
-                    {new Date(post.createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      year: "numeric",
+                    {new Date(post.createdAt).toLocaleDateString('en-US', {
+                      month: 'short',
+                      year: 'numeric',
                     })}
                   </span>
                   {post.readTime && (
@@ -326,14 +510,20 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
                   )}
                   <span className="flex items-center gap-1.5 font-mono">
                     <Eye className="size-3.5" />
-                    {post.views.toLocaleString()} views
+                    <AnimatedCounter value={viewCount} /> views
                   </span>
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/5 pt-6">
                   <div className="flex items-center gap-3">
-                    <div className="size-10 rounded-full bg-neutral-900 border border-white/10 flex items-center justify-center">
-                      <span className="text-xs font-bold text-neutral-400">AG</span>
+                    <div className="size-10 rounded-full overflow-hidden border border-white/10">
+                      <Image
+                        src="/assets/personal/zoomed in front black skin.png"
+                        alt={post.author}
+                        width={40}
+                        height={40}
+                        className="size-full object-cover"
+                      />
                     </div>
                     <div>
                       <p className="text-sm font-medium text-white">{post.author}</p>
@@ -368,11 +558,7 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
             {post.coverImage && (
               <Reveal delay={0.1}>
                 <div className="mb-10 overflow-hidden rounded-2xl border border-white/10">
-                  <ImageFallback
-                    src={post.coverImage}
-                    alt={post.title}
-                    className="w-full h-auto"
-                  />
+                  <ImageFallback src={post.coverImage} alt={post.title} className="w-full h-auto" />
                 </div>
               </Reveal>
             )}
@@ -389,14 +575,23 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
               </Reveal>
             )}
 
+            {/* Reaction Buttons */}
+            <Reveal delay={0.17}>
+              <BlogReactionButtons slug={post.slug} />
+            </Reveal>
+
+            {/* Subscribe Section */}
+            <Reveal delay={0.19}>
+              <SubscribeSection />
+            </Reveal>
+
             <Reveal delay={0.2}>
               <motion.div
                 whileHover={{ scale: 1.01 }}
-                className="mt-16 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-8 text-center"
+                className="mt-16 rounded-2xl border border-white/8 bg-white/2 p-6 sm:p-8 text-center"
               >
                 <p className="font-display text-2xl text-white">
-                  Liked this? Check out my{" "}
-                  <GlowText color="orange">solutions</GlowText>
+                  Liked this? Check out my <GlowText color="orange">solutions</GlowText>
                 </p>
                 <p className="mt-2 text-sm text-neutral-400">
                   Real products solving real problems — all open source.
