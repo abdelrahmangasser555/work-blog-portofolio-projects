@@ -1,65 +1,56 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { ArrowRight, Flame, Rocket, Code, Zap } from "lucide-react";
-import {
-  Github,
-  LinkedIn,
-  Twitter,
-  Globe,
-} from "@/components/icons/social-icons";
-import {
-  Reveal,
-  SectionTag,
-  GlowText,
-} from "@/components/ui/shared";
-import { TiltButton } from "@/components/ui/tilt-button";
-import { SolutionCard } from "@/features/home/ui/solution-card";
-import { BlogCard } from "@/features/home/ui/blog-card";
-import { Header } from "@/components/layout/header";
-import Image from "next/image";
-import { useHomeAnalytics } from "@/lib/hooks/use-home-analytics";
+import { motion } from 'framer-motion';
+import { ArrowRight, Flame, Rocket, Code, Zap } from 'lucide-react';
+import { Github, LinkedIn, Twitter, Globe } from '@/components/icons/social-icons';
+import { Reveal, SectionTag, GlowText } from '@/components/ui/shared';
+import { TiltButton } from '@/components/ui/tilt-button';
+import { SolutionCard } from '@/features/home/ui/solution-card';
+import { BlogCard } from '@/features/home/ui/blog-card';
+import { Header } from '@/components/layout/header';
+import Image from 'next/image';
+import { useHomeAnalytics } from '@/lib/hooks/use-home-analytics';
 
 const socialLinks = [
   {
     icon: Github,
-    href: "https://github.com/abdelrahmangasser555",
-    label: "GitHub",
-    variant: "carbon" as const,
+    href: 'https://github.com/abdelrahmangasser555',
+    label: 'GitHub',
+    variant: 'carbon' as const,
   },
   {
     icon: LinkedIn,
-    href: "https://www.linkedin.com/in/abdelrahman-gasser-74571127b",
-    label: "LinkedIn",
-    variant: "steel" as const,
+    href: 'https://www.linkedin.com/in/abdelrahman-gasser-74571127b',
+    label: 'LinkedIn',
+    variant: 'steel' as const,
   },
   {
     icon: Twitter,
-    href: "https://x.com/gasser2005",
-    label: "X / Twitter",
-    variant: "dark" as const,
+    href: 'https://x.com/gasser2005',
+    label: 'X / Twitter',
+    variant: 'dark' as const,
   },
   {
     icon: Globe,
-    href: "https://abdelrahmangasser.tailoredtech.tech/",
-    label: "Portfolio",
-    variant: "orange" as const,
+    href: 'https://abdelrahmangasser.tailoredtech.tech/',
+    label: 'Portfolio',
+    variant: 'orange' as const,
   },
 ];
 
 const solutions = [
   {
-    title: "DROP-OUT",
+    title: 'DROP-OUT',
     description:
-      "Self-hosted file uploads in your AWS. Enterprise-grade storage with CDN, signed URLs, and orphan cleanup — without the SaaS bill.",
-    href: "/solutions/drop-out",
-    image1: "/assets/products/dashboard_01.png",
-    image1Alt: "DROP-OUT Dashboard",
-    image2: "/assets/products/dashboard_self_hosting.png",
-    image2Alt: "DROP-OUT Upload Flow",
-    tags: ["AWS", "S3", "CloudFront", "Self-hosted"],
-    repo: "abdelrahmangasser555/do-it-my-self",
-    accentColor: "orange",
+      'Self-hosted file uploads in your AWS. Enterprise-grade storage with CDN, signed URLs, and orphan cleanup — without the SaaS bill.',
+    href: '/solutions/drop-out',
+    image1: '/assets/products/dashboard_01.png',
+    image1Alt: 'DROP-OUT Dashboard',
+    image2: '/assets/products/dashboard_self_hosting.png',
+    image2Alt: 'DROP-OUT Upload Flow',
+    tags: ['AWS', 'S3', 'CloudFront', 'Self-hosted'],
+    repo: 'abdelrahmangasser555/do-it-my-self',
+    accentColor: 'orange',
   },
   // Add more solutions here
 ];
@@ -109,7 +100,7 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="relative"
             >
-             <Image 
+              <Image
                 src="/assets/personal/zoomed in front black skin.png"
                 alt="Profile picture of Abdelrahman Gasser"
                 width={160}
@@ -141,25 +132,30 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
 
           {/* Main headline with decorative quotes */}
           <div className="relative">
-            <span className="absolute -top-6 -left-4 text-6xl md:text-8xl font-display text-neutral-800 leading-none select-none" aria-hidden="true">&ldquo;</span>
+            <span
+              className="absolute -top-6 -left-4 text-6xl md:text-8xl font-display text-neutral-800 leading-none select-none"
+              aria-hidden="true"
+            >
+              &ldquo;
+            </span>
             <h1 className="font-display text-[clamp(2.5rem,8vw,5.5rem)] leading-[0.92] tracking-tight">
               I <GlowText color="orange">build</GlowText> things that
               <br />
-              <GlowText color="pink">developers</GlowText> actually{" "}
+              <GlowText color="pink">developers</GlowText> actually{' '}
               <GlowText color="blue">use</GlowText>
             </h1>
-            <span className="absolute -bottom-8 -right-4 text-6xl md:text-8xl font-display text-neutral-800 leading-none select-none" aria-hidden="true">&rdquo;</span>
+            <span
+              className="absolute -bottom-8 -right-4 text-6xl md:text-8xl font-display text-neutral-800 leading-none select-none"
+              aria-hidden="true"
+            >
+              &rdquo;
+            </span>
           </div>
 
           {/* Social Links */}
           <div className="flex flex-wrap items-start gap-4 mt-4">
             {socialLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
                 <TiltButton
                   variant={link.variant}
                   height={36}
@@ -198,37 +194,33 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
               {[
                 {
                   icon: Flame,
-                  value: "Shipping",
-                  label: "Always building",
-                  color: "text-orange-400",
+                  value: 'Shipping',
+                  label: 'Always building',
+                  color: 'text-orange-400',
                 },
                 {
                   icon: Code,
-                  value: "Full Stack",
-                  label: "Frontend to infra",
-                  color: "text-cyan-400",
+                  value: 'Full Stack',
+                  label: 'Frontend to infra',
+                  color: 'text-cyan-400',
                 },
                 {
                   icon: Rocket,
-                  value: "Products",
-                  label: "Not just code",
-                  color: "text-pink-400",
+                  value: 'Products',
+                  label: 'Not just code',
+                  color: 'text-pink-400',
                 },
                 {
                   icon: Zap,
-                  value: "Open Source",
-                  label: "Built in public",
-                  color: "text-emerald-400",
+                  value: 'Open Source',
+                  label: 'Built in public',
+                  color: 'text-emerald-400',
                 },
               ].map((stat, i) => (
                 <Reveal key={stat.label} delay={i * 0.08}>
                   <div className="rounded-2xl border border-white/5 bg-white/[0.02] p-6 text-center backdrop-blur-sm hover:border-white/10 transition-colors">
-                    <stat.icon
-                      className={`mx-auto size-6 ${stat.color} mb-3`}
-                    />
-                    <p className="font-display text-2xl font-bold text-white">
-                      {stat.value}
-                    </p>
+                    <stat.icon className={`mx-auto size-6 ${stat.color} mb-3`} />
+                    <p className="font-display text-2xl font-bold text-white">{stat.value}</p>
                     <p className="mt-1 text-xs font-mono uppercase tracking-wider text-neutral-500">
                       {stat.label}
                     </p>
@@ -256,8 +248,8 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
               </h2>
             </div>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-400">
-              Each one solves a real pain I hit as a developer and entrepreneur.
-              Fork them, use them, or just steal the ideas — it&apos;s all open source.
+              Each one solves a real pain I hit as a developer and entrepreneur. Fork them, use
+              them, or just steal the ideas — it&apos;s all open source.
             </p>
           </Reveal>
 
@@ -302,8 +294,8 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
                   Thoughts & <GlowText color="pink">builds</GlowText>
                 </h2>
                 <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-400">
-                  Deep dives into the tools I build, the decisions behind them, and
-                  hard-won lessons from shipping real products.
+                  Deep dives into the tools I build, the decisions behind them, and hard-won lessons
+                  from shipping real products.
                 </p>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -322,9 +314,9 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
                   title={blog.title}
                   description={blog.description}
                   href={`/blog/${blog.slug}`}
-                  date={new Date(blog.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    year: "numeric",
+                  date={new Date(blog.createdAt).toLocaleDateString('en-US', {
+                    month: 'short',
+                    year: 'numeric',
                   })}
                   readTime={blog.readTime}
                   image={blog.coverImage}
@@ -355,7 +347,6 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
           </Reveal>
         </div>
       </section>
-
     </div>
   );
 }

@@ -10,7 +10,7 @@
 
   // --- Ensure ESLint + Prettier work together ---
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": true
+    "source.fixAll.eslint": "explicit"
   },
 
   // --- Apply to all languages ---
