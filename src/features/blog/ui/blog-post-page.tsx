@@ -399,7 +399,7 @@ function SubscribeSection() {
         animate={{ opacity: 1, y: 0 }}
         className="mt-8 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-8 text-center"
       >
-        <img src="/assets/flaticons/stay connected.png" className="mx-auto w-32 mb-2" />
+        <Image src="/assets/flaticons/stay connected.png" alt="Stay connected" width={128} height={128} className="mx-auto w-32 mb-2" />
         <p className="font-display text-lg text-white">You&apos;re subscribed!</p>
         <p className="mt-1 text-sm text-neutral-400">
           You&apos;ll be notified when new posts & solutions drop.
@@ -410,7 +410,7 @@ function SubscribeSection() {
 
   return (
     <div className="mt-8 rounded-2xl border border-white/8 bg-linear-to-br from-white/3 to-transparent p-6 sm:p-8 text-center">
-      <img src="/assets/flaticons/stay connected.png" className="mx-auto w-32 mb-2" />
+      <Image src="/assets/flaticons/stay connected.png" alt="Stay connected" width={128} height={128} className="mx-auto w-32 mb-2" />
       <p className="font-display text-xl text-white">
         Stay in the <GlowText color="orange">loop</GlowText>
       </p>
@@ -557,8 +557,8 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
 
             {post.coverImage && (
               <Reveal delay={0.1}>
-                <div className="mb-10 overflow-hidden rounded-2xl border border-white/10">
-                  <ImageFallback src={post.coverImage} alt={post.title} className="w-full h-auto" />
+                <div className="mb-10 relative aspect-video overflow-hidden rounded-2xl border border-white/10">
+                  <ImageFallback src={post.coverImage} alt={post.title} className="object-cover" />
                 </div>
               </Reveal>
             )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -44,11 +45,13 @@ export function Header() {
         >
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
             <Link href="/" className="flex items-center gap-2 group">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/assets/logos/logo white.png"
                 alt="AG Logo"
+                width={32}
+                height={32}
                 className="h-8 w-auto transition-transform group-hover:scale-105"
+                priority
               />
             </Link>
 
@@ -72,8 +75,7 @@ export function Header() {
                         transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                       />
                     )}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={link.sticker} alt="" className="relative z-10 size-4" />
+                    <Image src={link.sticker} alt="" width={16} height={16} className="relative z-10 size-4" />
                     <span className="relative z-10">{link.label}</span>
                   </Link>
                 );

@@ -64,10 +64,11 @@ export function SolutionCard({
           }}
           className="absolute -top-5 -right-5 z-20"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={numberStickers[rank]}
             alt={`#${rank}`}
+            width={56}
+            height={56}
             className="size-14 drop-shadow-lg"
           />
         </motion.div>

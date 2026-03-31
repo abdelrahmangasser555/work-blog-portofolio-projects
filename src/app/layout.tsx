@@ -6,23 +6,27 @@ import { ConditionalFooter } from "@/components/layout/conditional-footer";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const display = Archivo_Black({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-display",
+  display: "swap",
 });
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "700"],
   variable: "--font-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {

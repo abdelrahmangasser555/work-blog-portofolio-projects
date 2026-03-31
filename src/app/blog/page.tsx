@@ -4,7 +4,7 @@ import { Blog } from "@/lib/db/models/blog";
 import { staticBlogs } from "@/lib/data/blogs";
 import type { BlogPost } from "@/lib/db/models/blog";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 async function getBlogs(): Promise<BlogPost[]> {
   try {

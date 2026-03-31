@@ -2,6 +2,7 @@
 
 import { useRef, useState, useCallback } from 'react';
 import { motion, useInView } from 'framer-motion';
+import Image from 'next/image';
 import {
   ArrowDown,
   Play,
@@ -899,7 +900,7 @@ export function LandingPage() {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 md:grid-cols-4">
             <div className="md:col-span-2 space-y-4">
-              <img src="/assets/logos/logo white.png" alt="AG Logo" className="h-10 w-auto" />
+              <Image src="/assets/logos/logo white.png" alt="AG Logo" width={40} height={40} className="h-10 w-auto" />
               <p className="max-w-sm text-sm leading-relaxed text-neutral-500">
                 I ship open-source tools that solve real developer problems.
               </p>

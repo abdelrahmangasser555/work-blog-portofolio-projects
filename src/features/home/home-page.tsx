@@ -85,11 +85,13 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="hidden sm:block"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/assets/flaticons/old computer saying hello.png"
                 alt="Retro computer"
+                width={112}
+                height={112}
                 className="size-20 md:size-28 drop-shadow-2xl"
+                priority
               />
             </motion.div>
 
@@ -106,6 +108,7 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
                 width={160}
                 height={160}
                 className="size-40 rounded-full object-cover border-4 border-white/20"
+                priority
               />
               {/* <motion.div
                 animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
@@ -121,11 +124,13 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="hidden sm:block"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/assets/flaticons/money.png"
                 alt="Money"
+                width={112}
+                height={112}
                 className="size-20 md:size-28 drop-shadow-2xl"
+                priority
               />
             </motion.div>
           </div>
@@ -237,10 +242,11 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
         <div className="relative mx-auto max-w-6xl">
           <Reveal className="mb-12">
             <div className="flex items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/assets/flaticons/rocket for products I shipped.png"
                 alt="Rocket"
+                width={64}
+                height={64}
                 className="size-14 md:size-16 -rotate-12 drop-shadow-xl"
               />
               <h2 className="font-display text-[clamp(2.2rem,6vw,4.5rem)] leading-[0.94] tracking-tight">
@@ -264,10 +270,12 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
             <Reveal delay={0.16}>
               <div className="flex h-full min-h-[380px] items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.01] p-8">
                 <div className="text-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src="/assets/gifs/vibe code all day.gif"
                     alt="Monkey vibe coding"
+                    width={160}
+                    height={160}
+                    unoptimized
                     className="mx-auto mb-4 size-40 rounded-xl object-cover"
                   />
                   <p className="font-display text-xl text-white">
@@ -298,10 +306,11 @@ export function HomePage({ blogs = [] }: { blogs?: BlogProp[] }) {
                   from shipping real products.
                 </p>
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/assets/flaticons/blogs.png"
                 alt="Blog sticker"
+                width={112}
+                height={112}
                 className="hidden md:block size-24 lg:size-28 -rotate-6 opacity-80"
               />
             </div>

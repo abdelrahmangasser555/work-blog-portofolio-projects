@@ -3,7 +3,7 @@ import { connectDB } from "@/lib/db/mongoose";
 import { Blog } from "@/lib/db/models/blog";
 import { staticBlogs } from "@/lib/data/blogs";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 async function getRecentBlogs() {
   try {

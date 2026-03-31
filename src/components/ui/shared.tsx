@@ -2,6 +2,7 @@
 
 import { useRef, ReactNode } from "react";
 import { motion, useInView } from "framer-motion";
+import Image from "next/image";
 
 export function Reveal({
   children,
@@ -147,7 +148,13 @@ export function ImageFallback({
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} className={className} loading="lazy" />
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      className={className}
+      loading="lazy"
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 800px"
+    />
   );
 }
