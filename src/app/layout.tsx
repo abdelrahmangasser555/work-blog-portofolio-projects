@@ -1,39 +1,39 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Archivo_Black, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
-import { ConditionalFooter } from "@/components/layout/conditional-footer";
+import type { Metadata } from 'next';
+import { Geist, Geist_Mono, Archivo_Black, JetBrains_Mono } from 'next/font/google';
+import './globals.css';
+import { ConditionalFooter } from '@/components/layout/conditional-footer';
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
+  display: 'swap',
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
+  display: 'swap',
 });
 
 const display = Archivo_Black({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-display",
-  display: "swap",
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-display',
+  display: 'swap',
 });
 
 const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-mono",
-  display: "swap",
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-mono',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: "AG — Build. Ship. Own.",
+  title: 'AG — Build. Ship. Own.',
   description:
-    "Abdelrahman Gasser — Entrepreneur, builder, and product owner. Open-source solutions for developers who ship.",
-  keywords: ["developer", "portfolio", "open source", "AWS", "SaaS", "tools"],
+    'Abdelrahman Gasser — Entrepreneur, builder, and product owner. Open-source solutions for developers who ship.',
+  keywords: ['developer', 'portfolio', 'open source', 'AWS', 'SaaS', 'tools'],
 };
 
 export default function RootLayout({

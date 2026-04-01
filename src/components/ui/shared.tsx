@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useRef, ReactNode } from "react";
-import { motion, useInView } from "framer-motion";
-import Image from "next/image";
+import { useRef, ReactNode } from 'react';
+import { motion, useInView } from 'framer-motion';
+import Image from 'next/image';
 
 export function Reveal({
   children,
@@ -58,12 +58,12 @@ export function SlideIn({
   children,
   className,
   delay = 0,
-  direction = "left",
+  direction = 'left',
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
-  direction?: "left" | "right" | "up" | "down";
+  direction?: 'left' | 'right' | 'up' | 'down';
 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.2 });
@@ -98,19 +98,19 @@ export function SectionTag({ children }: { children: ReactNode }) {
 
 export function GlowText({
   children,
-  className = "",
-  color = "orange",
+  className = '',
+  color = 'orange',
 }: {
   children: ReactNode;
   className?: string;
-  color?: "orange" | "pink" | "blue" | "green" | "red";
+  color?: 'orange' | 'pink' | 'blue' | 'green' | 'red';
 }) {
   const colorMap = {
-    orange: "text-orange-400 drop-shadow-[0_0_12px_rgba(255,115,0,0.5)]",
-    pink: "text-pink-400 drop-shadow-[0_0_12px_rgba(236,72,153,0.5)]",
-    blue: "text-cyan-400 drop-shadow-[0_0_12px_rgba(34,211,238,0.5)]",
-    green: "text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.5)]",
-    red: "text-red-500 drop-shadow-[0_0_12px_rgba(239,68,68,0.5)]",
+    orange: 'text-orange-400 drop-shadow-[0_0_12px_rgba(255,115,0,0.5)]',
+    pink: 'text-pink-400 drop-shadow-[0_0_12px_rgba(236,72,153,0.5)]',
+    blue: 'text-cyan-400 drop-shadow-[0_0_12px_rgba(34,211,238,0.5)]',
+    green: 'text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.5)]',
+    red: 'text-red-500 drop-shadow-[0_0_12px_rgba(239,68,68,0.5)]',
   };
 
   return <span className={`${colorMap[color]} ${className}`}>{children}</span>;
@@ -127,7 +127,7 @@ export function GridBackground() {
 export function ImageFallback({
   src,
   alt,
-  className = "",
+  className = '',
   fallbackText,
 }: {
   src?: string | null;

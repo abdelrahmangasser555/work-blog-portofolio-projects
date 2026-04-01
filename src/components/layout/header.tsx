@@ -1,14 +1,18 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const navLinks = [
-  { href: "/#solutions", label: "Solutions", sticker: "/assets/flaticons/rocket for products I shipped.png" },
-  { href: "/blog", label: "Blog", sticker: "/assets/flaticons/blogs.png" },
+  {
+    href: '/#solutions',
+    label: 'Solutions',
+    sticker: '/assets/flaticons/rocket for products I shipped.png',
+  },
+  { href: '/blog', label: 'Blog', sticker: '/assets/flaticons/blogs.png' },
 ];
 
 export function Header() {
@@ -29,8 +33,8 @@ export function Header() {
       lastScrollY.current = y;
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
@@ -57,25 +61,31 @@ export function Header() {
 
             <nav className="flex items-center gap-1">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href.replace("/#", "/")));
+                const isActive =
+                  pathname === link.href ||
+                  (link.href !== '/' && pathname.startsWith(link.href.replace('/#', '/')));
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
                     className={`relative flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium transition-colors rounded-lg ${
-                      isActive
-                        ? "text-white"
-                        : "text-neutral-500 hover:text-white"
+                      isActive ? 'text-white' : 'text-neutral-500 hover:text-white'
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="activeNav"
                         className="absolute inset-0 rounded-lg bg-white/[0.08]"
-                        transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+                        transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
                       />
                     )}
-                    <Image src={link.sticker} alt="" width={16} height={16} className="relative z-10 size-4" />
+                    <Image
+                      src={link.sticker}
+                      alt=""
+                      width={16}
+                      height={16}
+                      className="relative z-10 size-4"
+                    />
                     <span className="relative z-10">{link.label}</span>
                   </Link>
                 );
